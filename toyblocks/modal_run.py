@@ -152,6 +152,9 @@ def train_sft(
         cmd.append(f"--max_steps={max_steps}")
     if learning_rate > 0:
         cmd.append(f"--learning_rate={learning_rate}")
+    # Auto-resume cleanly if Modal preempted and restarted the container with existing checkpoints
+    if Path(out_dir).exists() and any(Path(out_dir).glob("checkpoint-*")):
+        cmd.append("--resume_from_checkpoint=true")
     if hub_model_id:
         cmd.extend(["--push_to_hub=true", f"--hub_model_id={hub_model_id}", "--hub_private_repo=true"])
 
@@ -498,7 +501,7 @@ def eval_sweep(
     results = []
     for label, ckpt_path in candidates:
         print(f"\n[Modal Sweep] Evaluating {label} ({ckpt_path}) on {split} ({len(rows)} rows, seed={seed}) ...", flush=True)
-        llm = LLM(model=ckpt_path, dtype="bfloat16", max_model_len=2048, trust_remote_code=True, enforce_eager=True)
+        llm = LLM(model=ckpt_path, dtype="bfloat16", max_model_len=2048, trust_remote_code=True)
         tokenizer = llm.get_tokenizer()
         formatted_prompts = [
             tokenizer.apply_chat_template(r["prompt"], tokenize=False, add_generation_prompt=True)
@@ -570,6 +573,7 @@ def train_offline_grpo(
     grad_accum: int = 0,
     loss_type: str = "",
     advantage_method: str = "",
+    best_completion_emphasis: float = 0.0,
     report_to: str = "wandb",
     run_name: str = "",
 ) -> dict[str, Any]:
@@ -606,6 +610,11 @@ def train_offline_grpo(
         base_cfg["loss_type"] = loss_type
     if advantage_method:
         base_cfg["advantage_method"] = advantage_method
+    if best_completion_emphasis > 1.0:
+        base_cfg["best_completion_emphasis"] = best_completion_emphasis
+    # Auto-resume cleanly if Modal preempted and restarted the container with existing checkpoints
+    if Path(out_dir).exists() and any(Path(out_dir).glob("checkpoint-*")):
+        base_cfg["resume_from_checkpoint"] = True
     if hub_model_id:
         base_cfg["push_to_hub"] = True
         base_cfg["hub_model_id"] = hub_model_id

@@ -18,8 +18,9 @@ test_size: 0.05
 # --- Offline GRPO Hyperparameters ---
 loss_type: grpo
 advantage_method: z_norm
+best_completion_emphasis: 1.3
 min_log_prob: -3.0
-kl_beta: 0.08
+kl_beta: 0.10
 
 # --- Training (64 completion rows = 8 groups per optimizer step) ---
 per_device_train_batch_size: 4

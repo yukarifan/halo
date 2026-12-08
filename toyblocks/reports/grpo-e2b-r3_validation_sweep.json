@@ -1,0 +1,151 @@
+{
+  "run_dir": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3",
+  "split": "validation",
+  "seed": 42,
+  "best": {
+    "label": "checkpoint-80",
+    "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3/checkpoint-80",
+    "goal_success_rate": 0.8732,
+    "format_valid_rate": 0.9108,
+    "mean_reward": 0.8818,
+    "pick_place": 0.9818,
+    "reorient": 0.7573,
+    "rotate": 0.6034,
+    "steps_2_6": 0.9294,
+    "steps_7_8": 0.69,
+    "failure_reasons": {
+      "json_decode_error": 34,
+      "goal_not_satisfied": 13,
+      "missing_think_block": 3,
+      "precondition_flip_not_on_table": 2,
+      "step_2_invalid_flip_direction": 1,
+      "precondition_block_not_clear": 1
+    }
+  },
+  "results": [
+    {
+      "label": "checkpoint-80",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3/checkpoint-80",
+      "goal_success_rate": 0.8732,
+      "format_valid_rate": 0.9108,
+      "mean_reward": 0.8818,
+      "pick_place": 0.9818,
+      "reorient": 0.7573,
+      "rotate": 0.6034,
+      "steps_2_6": 0.9294,
+      "steps_7_8": 0.69,
+      "failure_reasons": {
+        "json_decode_error": 34,
+        "goal_not_satisfied": 13,
+        "missing_think_block": 3,
+        "precondition_flip_not_on_table": 2,
+        "step_2_invalid_flip_direction": 1,
+        "precondition_block_not_clear": 1
+      }
+    },
+    {
+      "label": "checkpoint-160",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3/checkpoint-160",
+      "goal_success_rate": 0.838,
+      "format_valid_rate": 0.8685,
+      "mean_reward": 0.846,
+      "pick_place": 0.9636,
+      "reorient": 0.7039,
+      "rotate": 0.4828,
+      "steps_2_6": 0.9018,
+      "steps_7_8": 0.63,
+      "failure_reasons": {
+        "json_decode_error": 26,
+        "missing_think_block": 15,
+        "goal_not_satisfied": 11,
+        "step_1_invalid_block": 4,
+        "no_json_array_found": 3,
+        "step_3_unknown_skill": 2,
+        "step_3_invalid_block": 2,
+        "step_2_unknown_skill": 2,
+        "step_3_invalid_on_block": 1,
+        "step_3_invalid_target_xy": 1,
+        "precondition_stack_self": 1,
+        "out_of_bounds": 1
+      }
+    },
+    {
+      "label": "checkpoint-240",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3/checkpoint-240",
+      "goal_success_rate": 0.8286,
+      "format_valid_rate": 0.8521,
+      "mean_reward": 0.8339,
+      "pick_place": 0.8818,
+      "reorient": 0.7718,
+      "rotate": 0.5862,
+      "steps_2_6": 0.8466,
+      "steps_7_8": 0.77,
+      "failure_reasons": {
+        "json_decode_error": 27,
+        "missing_think_block": 20,
+        "no_json_array_found": 10,
+        "goal_not_satisfied": 7,
+        "step_2_invalid_on_block": 2,
+        "out_of_bounds": 2,
+        "step_1_invalid_block": 1,
+        "step_2_invalid_rotate_direction": 1,
+        "step_1_invalid_on_block": 1,
+        "step_2_invalid_block": 1,
+        "precondition_block_not_clear": 1
+      }
+    },
+    {
+      "label": "checkpoint-320",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3/checkpoint-320",
+      "goal_success_rate": 0.7089,
+      "format_valid_rate": 0.7324,
+      "mean_reward": 0.7139,
+      "pick_place": 0.6864,
+      "reorient": 0.733,
+      "rotate": 0.5862,
+      "steps_2_6": 0.6994,
+      "steps_7_8": 0.74,
+      "failure_reasons": {
+        "missing_think_block": 39,
+        "json_decode_error": 38,
+        "no_json_array_found": 14,
+        "step_1_invalid_block": 8,
+        "goal_not_satisfied": 7,
+        "step_2_invalid_on_block": 6,
+        "step_0_invalid_block": 3,
+        "step_1_invalid_on_block": 3,
+        "step_2_invalid_block": 1,
+        "step_2_invalid_rotate_direction": 1,
+        "collision": 1,
+        "precondition_block_not_clear": 1,
+        "step_0_invalid_on_block": 1,
+        "out_of_bounds": 1
+      }
+    },
+    {
+      "label": "checkpoint-400",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3/checkpoint-400",
+      "goal_success_rate": 0.7394,
+      "format_valid_rate": 0.7817,
+      "mean_reward": 0.7505,
+      "pick_place": 0.7636,
+      "reorient": 0.7136,
+      "rotate": 0.4655,
+      "steps_2_6": 0.7485,
+      "steps_7_8": 0.71,
+      "failure_reasons": {
+        "missing_think_block": 41,
+        "json_decode_error": 29,
+        "no_json_array_found": 14,
+        "goal_not_satisfied": 14,
+        "step_2_invalid_on_block": 3,
+        "out_of_bounds": 3,
+        "step_0_invalid_block": 2,
+        "step_1_invalid_block": 2,
+        "step_1_invalid_on_block": 1,
+        "step_0_not_dict": 1,
+        "collision": 1
+      }
+    }
+  ]
+}
