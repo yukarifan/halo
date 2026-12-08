@@ -1,0 +1,260 @@
+{
+  "episodes_path": "/mnt/ssd/data/toyblocks/intermediate/val_clean_episodes.jsonl",
+  "verified_episodes_path": "/mnt/ssd/data/toyblocks/intermediate/val_verified_episodes.jsonl",
+  "clearance_m": 0.005,
+  "pass_rates": {
+    "overall": {
+      "total": 330,
+      "passed": 326,
+      "pass_rate": 0.9879
+    },
+    "no_reorient": {
+      "total": 220,
+      "passed": 220,
+      "pass_rate": 1.0
+    },
+    "has_reorient": {
+      "total": 110,
+      "passed": 106,
+      "pass_rate": 0.9636
+    },
+    "has_flip": {
+      "total": 105,
+      "passed": 101,
+      "pass_rate": 0.9619
+    },
+    "has_rotate": {
+      "total": 25,
+      "passed": 24,
+      "pass_rate": 0.96
+    }
+  },
+  "meets_95_gate_overall": true,
+  "meets_95_gate_no_reorient": true,
+  "meets_95_gate_has_reorient": true,
+  "failure_reason_counts": {
+    "goal_not_satisfied": 4
+  },
+  "failed_samples": [
+    {
+      "episode_uid": "Hard/Val/Hard_Val_1k::ep_286",
+      "subset": "Hard/Val/Hard_Val_1k",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_n workspace_table)\n        (on block_v block_n)\n        (on block_w block_v)\n        (clear block_w)\n        (or (ori_of block_n o2) (ori_of block_n o10))\n        (or (ori_of block_v o2) (ori_of block_v o4))\n        (or (ori_of block_w o2) (ori_of block_w o4))\n    )",
+      "expert_plan": [
+        {
+          "skill": "stack",
+          "block": "block_v",
+          "on": "block_n"
+        },
+        {
+          "skill": "flip",
+          "block": "block_w",
+          "direction": "left"
+        },
+        {
+          "skill": "flip",
+          "block": "block_w",
+          "direction": "left"
+        },
+        {
+          "skill": "flip",
+          "block": "block_w",
+          "direction": "right"
+        },
+        {
+          "skill": "flip",
+          "block": "block_w",
+          "direction": "forward"
+        },
+        {
+          "skill": "stack",
+          "block": "block_w",
+          "on": "block_v"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 4,
+        "satisfied_conjuncts": 6,
+        "total_conjuncts": 7,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Val/Hard_Val_1k::ep_508",
+      "subset": "Hard/Val/Hard_Val_1k",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_red1 workspace_table)\n        (on block_blue block_red1)\n        (on block_q block_blue)\n        (clear block_q)\n        (ori_of block_q o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "stack",
+          "block": "block_blue",
+          "on": "block_red1"
+        },
+        {
+          "skill": "rotate",
+          "block": "block_q",
+          "direction": "ccw"
+        },
+        {
+          "skill": "flip",
+          "block": "block_q",
+          "direction": "left"
+        },
+        {
+          "skill": "flip",
+          "block": "block_q",
+          "direction": "forward"
+        },
+        {
+          "skill": "flip",
+          "block": "block_q",
+          "direction": "left"
+        },
+        {
+          "skill": "stack",
+          "block": "block_q",
+          "on": "block_blue"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Val/Hard_Val_1k::ep_630",
+      "subset": "Hard/Val/Hard_Val_1k",
+      "has_reorient": true,
+      "num_skill_steps": 5,
+      "pddl_goal": "(and\n        (on_table block_c workspace_table)\n        (on block_white block_c)\n        (on block_red1 block_white)\n        (clear block_red1)\n        (or (ori_of block_c o2) (ori_of block_c o4))\n    )",
+      "expert_plan": [
+        {
+          "skill": "flip",
+          "block": "block_c",
+          "direction": "left"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_c",
+          "target_xy": [
+            0.298,
+            0.138
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_c",
+          "direction": "backward"
+        },
+        {
+          "skill": "stack",
+          "block": "block_white",
+          "on": "block_c"
+        },
+        {
+          "skill": "stack",
+          "block": "block_red1",
+          "on": "block_white"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 5,
+        "pred_steps": 5,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Medium/Val/Medium_Val_1k::ep_949",
+      "subset": "Medium/Val/Medium_Val_1k",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_u workspace_table)\n        (on block_m block_u)\n        (on block_blue block_m)\n        (clear block_blue)\n        (or (ori_of block_u o2) (ori_of block_u o4))\n        (ori_of block_m o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_green",
+          "target_xy": [
+            0.354,
+            -0.238
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_m",
+          "direction": "right"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_u",
+          "target_xy": [
+            0.316,
+            0.113
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_u",
+          "direction": "right"
+        },
+        {
+          "skill": "stack",
+          "block": "block_m",
+          "on": "block_u"
+        },
+        {
+          "skill": "stack",
+          "block": "block_blue",
+          "on": "block_m"
+        }
+      ],
+      "result": {
+        "reward": 0.35,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 0,
+        "satisfied_conjuncts": 5,
+        "total_conjuncts": 6,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    }
+  ]
+}

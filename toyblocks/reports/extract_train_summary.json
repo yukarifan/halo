@@ -1,0 +1,90 @@
+{
+  "split": "train",
+  "elapsed_seconds": 303.8,
+  "pool_path": "/mnt/ssd/data/toyblocks/intermediate/train_clean_episodes_pool.jsonl",
+  "clean_episodes_path": "/mnt/ssd/data/toyblocks/intermediate/train_clean_episodes.jsonl",
+  "mp4_files_on_disk": 0,
+  "pool_totals": {
+    "total": 5531,
+    "reorient": 1861,
+    "no_reorient": 3670,
+    "has_rotate_episodes": 377
+  },
+  "final_totals": {
+    "total": 4000,
+    "reorient": 1400,
+    "no_reorient": 2600,
+    "reorient_ratio": 0.35,
+    "has_flip_episodes": 1364,
+    "has_rotate_episodes": 265,
+    "unique_source_problems": 390,
+    "avg_blocks": 7.69
+  },
+  "step_histogram": {
+    "2": 708,
+    "3": 1399,
+    "4": 621,
+    "5": 517,
+    "6": 755
+  },
+  "skill_counts": {
+    "stack": 7971,
+    "place_on_table": 4234,
+    "flip": 2698,
+    "rotate": 309
+  },
+  "flip_direction_counts": {
+    "left": 1223,
+    "right": 975,
+    "backward": 258,
+    "forward": 242
+  },
+  "rotate_direction_counts": {
+    "cw": 185,
+    "ccw": 124
+  },
+  "subset_stats": {
+    "Easy/Train/Easy_Train": {
+      "total_shards_in_repo": 407,
+      "shards_processed": 45,
+      "counts": {
+        "total_seen": 3637,
+        "kept": 3413,
+        "dropped_unsuccessful": 44,
+        "dropped_length": 180
+      },
+      "kept_reorient": 3,
+      "kept_no_reorient": 3410,
+      "kept_rotate": 1,
+      "unique_source_problems": 145
+    },
+    "Medium/Train/Medium_Train": {
+      "total_shards_in_repo": 700,
+      "shards_processed": 110,
+      "counts": {
+        "total_seen": 3550,
+        "dropped_length": 2229,
+        "dropped_unsuccessful": 109,
+        "kept": 1212
+      },
+      "kept_reorient": 1119,
+      "kept_no_reorient": 93,
+      "kept_rotate": 10,
+      "unique_source_problems": 142
+    },
+    "Hard/Train/Hard_Train": {
+      "total_shards_in_repo": 775,
+      "shards_processed": 90,
+      "counts": {
+        "total_seen": 2785,
+        "dropped_length": 1790,
+        "dropped_unsuccessful": 89,
+        "kept": 906
+      },
+      "kept_reorient": 739,
+      "kept_no_reorient": 167,
+      "kept_rotate": 366,
+      "unique_source_problems": 103
+    }
+  }
+}

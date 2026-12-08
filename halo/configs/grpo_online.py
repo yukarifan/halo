@@ -76,7 +76,8 @@ class OnlineGRPOScriptArguments(
         default_factory=lambda: [{"source": "accuracy"}],
         metadata={
             "help": "Reward terms, each {source, name?, weight?, exponent?, ...} and one TRL reward function: "
-            "'accuracy' (the last \\boxed{} equals the answer), 'format' (pattern), 'judge' (a veto judge listing "
+            "'accuracy' (the last \\boxed{} equals the answer), 'format' (pattern), 'toyblocks' (deterministic "
+            "ToyBlocks PDDL + 2D spatial + 24-state orientation verifier), 'judge' (a veto judge listing "
             "checks is refused here), 'reward_model' or 'whitecircle'. YAML-only. "
             "See agent-docs/training-methods/grpo/rewards/README.md."
         },

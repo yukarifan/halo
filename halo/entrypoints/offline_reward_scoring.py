@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from halo.rewards.graders.verifiable import RLVR_GRADERS, RLVR_REWARD_SOURCES, AccuracyTerm
+from halo.rewards.graders.verifiable import RLVR_GRADERS, RLVR_REWARD_SOURCES, AccuracyTerm, ToyBlocksTerm
 from halo.rewards.terms import parse_reward_terms, read_context_files
 from halo.rewards.trl_reward_functions import ScorerRewardFunction, build_trl_reward_functions
 
@@ -29,7 +29,7 @@ def build_reward_functions(config_path: str | Path, *, with_reference: bool) -> 
     if "rewards" not in config:
         raise ValueError(f"{config_path} has no 'rewards' list of reward terms")
     terms = parse_reward_terms(read_context_files(config["rewards"]), RLVR_REWARD_SOURCES)
-    if not with_reference and any(isinstance(term, AccuracyTerm) for term in terms):
+    if not with_reference and any(isinstance(term, (AccuracyTerm, ToyBlocksTerm)) for term in terms):
         raise ValueError(
             f"{config_path} has an accuracy reward term, which compares each completion with its row's answer, and "
             "no --answer_field names the row field holding it; pass --answer_field <field>"

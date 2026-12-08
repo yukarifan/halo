@@ -1,45 +1,42 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+<!-- Draft in progress (final_review: false). Keep in step with competition/submission.yaml before final push. -->
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: `ft-gemma`
+- Model: `google/gemma-4-E4B-it`
+- Category (optimization tracks): N/A
+- Reference row (optimization tracks): N/A
+- Best-use tracks: none (update if partner platforms are used for training/hosting)
+- Team lead: `@yukarifan`
+- Branch of the public fork that holds the final code: `work`
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We built an end-to-end pure-text tabletop spatial planning dataset and deterministic verifier from `allenai/toyblocks-data` (zero video downloads, 4,936 train / 426 val / 426 held-out-block `test_ood` episodes across 2–8 skill steps covering `stack`, `place_on_table`, `flip`, and `rotate`), reconciled glyph-swapped block names via `block_variable_map`, and distilled verified spatial CoT traces with exact 24-state cube orientation transitions. We integrated the deterministic PDDL + 2D spatial collision + 24-state cube orientation verifier natively into Halo's RLVR reward registry (`halo/rewards/graders/toyblocks.py`, `source: toyblocks`) alongside Gemma 4 SFT/GRPO configs (`toyblocks/configs/`) and a multi-seed evaluator (`toyblocks/src/eval_toyblocks.py`).
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+- Pending baseline, SFT, and GRPO training runs (will report 3-seed `goal_success_rate` and reward breakdowns on `akse/llm4toyblocks:grpo` `test_ood` before final submission).
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python scripts/training/sft.py toyblocks/configs/sft-gemma4-e4b-toyblocks.yaml
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+*(Update with final SFT + Online GRPO + evaluation commands and GPU hardware/runtime once training finishes.)*
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- [`allenai/toyblocks-data`](https://huggingface.co/datasets/allenai/toyblocks-data) (LeRobot v3 tabletop manipulation demonstrations and PDDL task definitions)
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+- Pure-text symbolic/3D-coordinate planning without raw RGB/depth perception; assumes accurate block state estimation upstream.
+- Filtered to `2 <= num_skill_steps <= 8` where expert demonstrations are mathematically consistent under deterministic symbolic execution (longer 10+ step episodes in raw simulation largely reflect physics slip retries).
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @yukarifan, 2026-12-07

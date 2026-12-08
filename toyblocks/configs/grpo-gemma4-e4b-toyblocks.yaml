@@ -1,0 +1,66 @@
+# Gemma-4 E4B-it — Pure-Text ToyBlocks Spatial Planning Online GRPO (RLVR)
+# Start a vLLM server with --weight-transfer-config '{"backend": "nccl"}', then run:
+#   torchrun --nproc_per_node=<GPUS> scripts/training/grpo/online.py toyblocks/configs/grpo-gemma4-e4b-toyblocks.yaml
+
+# --- Model ---
+model_name_or_path: checkpoints/gemma-4-e4b-toyblocks-sft
+attn_implementation: sdpa
+
+# --- Dataset ---
+dataset: akse/llm4toyblocks:grpo
+prompt_field: prompt
+answer_field: ground_truth
+
+# --- Deterministic ToyBlocks Verifier Reward ---
+rewards:
+  - source: toyblocks
+    weight: 1.0
+    clearance: 0.005
+
+# --- GRPO Hyperparameters ---
+beta: 0.0
+num_iterations: 1
+epsilon: 0.15
+scale_rewards: group
+num_generations: 8
+temperature: 1.0
+loss_type: grpo
+use_chunked_grpo_logprobs: true
+
+# --- Training ---
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+num_train_epochs: 1.0
+seed: 42
+learning_rate: 5.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 20
+
+# --- Sequence Lengths ---
+max_prompt_length: 1024
+max_completion_length: 1024
+
+# --- vLLM Generation ---
+use_vllm: true
+vllm_mode: server
+
+# --- Output ---
+output_dir: checkpoints/gemma-4-e4b-toyblocks-grpo
+save_steps: 100
+eval_strategy: steps
+eval_steps: 100
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+log_completions: true
+
+# --- PEFT ---
+use_peft: false

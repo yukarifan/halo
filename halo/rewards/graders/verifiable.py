@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, ClassVar
 
 from halo.rewards.graders.matching import extract_last_boxed
+from halo.rewards.graders.toyblocks import ToyBlocksTerm, _toyblocks_grader
 from halo.rewards.terms import JudgeTerm, RewardModelTerm, RewardTerm, WhiteCircleTerm, sources_of
 
 _DEFAULT_FORMAT_PATTERN = r"<think>.*?</think>\s*<answer>.*?</answer>"
@@ -80,5 +81,9 @@ def _format_grader(term: FormatTerm):
     return grader
 
 
-RLVR_GRADERS = {AccuracyTerm: lambda term: accuracy_reward, FormatTerm: _format_grader}
-RLVR_REWARD_SOURCES = sources_of(AccuracyTerm, FormatTerm, JudgeTerm, RewardModelTerm, WhiteCircleTerm)
+RLVR_GRADERS = {
+    AccuracyTerm: lambda term: accuracy_reward,
+    FormatTerm: _format_grader,
+    ToyBlocksTerm: _toyblocks_grader,
+}
+RLVR_REWARD_SOURCES = sources_of(AccuracyTerm, FormatTerm, ToyBlocksTerm, JudgeTerm, RewardModelTerm, WhiteCircleTerm)

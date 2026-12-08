@@ -1,0 +1,263 @@
+{
+  "episodes_path": "/mnt/ssd/data/toyblocks/intermediate/test_ood_clean_episodes.jsonl",
+  "verified_episodes_path": "/mnt/ssd/data/toyblocks/intermediate/test_ood_verified_episodes.jsonl",
+  "clearance_m": 0.005,
+  "pass_rates": {
+    "overall": {
+      "total": 330,
+      "passed": 326,
+      "pass_rate": 0.9879
+    },
+    "no_reorient": {
+      "total": 220,
+      "passed": 220,
+      "pass_rate": 1.0
+    },
+    "has_reorient": {
+      "total": 110,
+      "passed": 106,
+      "pass_rate": 0.9636
+    },
+    "has_flip": {
+      "total": 109,
+      "passed": 105,
+      "pass_rate": 0.9633
+    },
+    "has_rotate": {
+      "total": 23,
+      "passed": 22,
+      "pass_rate": 0.9565
+    }
+  },
+  "meets_95_gate_overall": true,
+  "meets_95_gate_no_reorient": true,
+  "meets_95_gate_has_reorient": true,
+  "failure_reason_counts": {
+    "goal_not_satisfied": 4
+  },
+  "failed_samples": [
+    {
+      "episode_uid": "Easy/Test/Easy_Test_1k::ep_619",
+      "subset": "Easy/Test/Easy_Test_1k",
+      "has_reorient": true,
+      "num_skill_steps": 5,
+      "pddl_goal": "(and\n        (on_table block_o workspace_table)\n        (on block_pink block_o)\n        (on block_4 block_pink)\n        (clear block_4)\n        (or (ori_of block_o o2) (ori_of block_o o4) (ori_of block_o o10) (ori_of block_o o12))\n        (ori_of block_4 o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "stack",
+          "block": "block_pink",
+          "on": "block_o"
+        },
+        {
+          "skill": "stack",
+          "block": "block_4",
+          "on": "block_pink"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_4",
+          "target_xy": [
+            0.3,
+            -0.232
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_4",
+          "direction": "left"
+        },
+        {
+          "skill": "stack",
+          "block": "block_4",
+          "on": "block_pink"
+        }
+      ],
+      "result": {
+        "reward": 0.25,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 5,
+        "pred_steps": 5,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 4,
+        "satisfied_conjuncts": 5,
+        "total_conjuncts": 6,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Medium/Test/Medium_Test_1k::ep_76",
+      "subset": "Medium/Test/Medium_Test_1k",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_b workspace_table)\n        (on block_gray block_b)\n        (on block_o block_gray)\n        (clear block_o)\n        (ori_of block_b o2)\n        (or (ori_of block_o o2) (ori_of block_o o4) (ori_of block_o o10) (ori_of block_o o12))\n    )",
+      "expert_plan": [
+        {
+          "skill": "flip",
+          "block": "block_b",
+          "direction": "right"
+        },
+        {
+          "skill": "stack",
+          "block": "block_gray",
+          "on": "block_b"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_o",
+          "target_xy": [
+            0.313,
+            0.032
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_o",
+          "direction": "left"
+        },
+        {
+          "skill": "flip",
+          "block": "block_o",
+          "direction": "right"
+        },
+        {
+          "skill": "stack",
+          "block": "block_o",
+          "on": "block_gray"
+        }
+      ],
+      "result": {
+        "reward": 0.325,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 5,
+        "total_conjuncts": 6,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Medium/Test/Medium_Test_1k::ep_222",
+      "subset": "Medium/Test/Medium_Test_1k",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_r workspace_table)\n        (on block_pink block_r)\n        (on block_gray block_pink)\n        (clear block_gray)\n        (ori_of block_r o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_purple",
+          "target_xy": [
+            0.414,
+            -0.22
+          ]
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_r",
+          "target_xy": [
+            0.295,
+            -0.19
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_r",
+          "direction": "right"
+        },
+        {
+          "skill": "flip",
+          "block": "block_r",
+          "direction": "forward"
+        },
+        {
+          "skill": "stack",
+          "block": "block_pink",
+          "on": "block_r"
+        },
+        {
+          "skill": "stack",
+          "block": "block_gray",
+          "on": "block_pink"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Medium/Test/Medium_Test_1k::ep_433",
+      "subset": "Medium/Test/Medium_Test_1k",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_4 workspace_table)\n        (on block_o block_4)\n        (on block_i block_o)\n        (clear block_i)\n        (ori_of block_4 o2)\n        (or (ori_of block_o o2) (ori_of block_o o4) (ori_of block_o o10) (ori_of block_o o12))\n        (or (ori_of block_i o2) (ori_of block_i o10))\n    )",
+      "expert_plan": [
+        {
+          "skill": "flip",
+          "block": "block_i",
+          "direction": "left"
+        },
+        {
+          "skill": "flip",
+          "block": "block_4",
+          "direction": "left"
+        },
+        {
+          "skill": "flip",
+          "block": "block_4",
+          "direction": "right"
+        },
+        {
+          "skill": "rotate",
+          "block": "block_4",
+          "direction": "cw"
+        },
+        {
+          "skill": "stack",
+          "block": "block_o",
+          "on": "block_4"
+        },
+        {
+          "skill": "stack",
+          "block": "block_i",
+          "on": "block_o"
+        }
+      ],
+      "result": {
+        "reward": 0.325,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 3,
+        "satisfied_conjuncts": 6,
+        "total_conjuncts": 7,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    }
+  ]
+}

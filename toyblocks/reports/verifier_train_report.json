@@ -1,0 +1,826 @@
+{
+  "episodes_path": "/mnt/ssd/data/toyblocks/intermediate/train_clean_episodes.jsonl",
+  "verified_episodes_path": "/mnt/ssd/data/toyblocks/intermediate/train_verified_episodes.jsonl",
+  "clearance_m": 0.005,
+  "pass_rates": {
+    "overall": {
+      "total": 4000,
+      "passed": 3936,
+      "pass_rate": 0.984
+    },
+    "no_reorient": {
+      "total": 2600,
+      "passed": 2597,
+      "pass_rate": 0.9988
+    },
+    "has_reorient": {
+      "total": 1400,
+      "passed": 1339,
+      "pass_rate": 0.9564
+    },
+    "has_flip": {
+      "total": 1364,
+      "passed": 1305,
+      "pass_rate": 0.9567
+    },
+    "has_rotate": {
+      "total": 265,
+      "passed": 245,
+      "pass_rate": 0.9245
+    }
+  },
+  "meets_95_gate_overall": true,
+  "meets_95_gate_no_reorient": true,
+  "meets_95_gate_has_reorient": true,
+  "failure_reason_counts": {
+    "goal_not_satisfied": 58,
+    "collision": 3,
+    "precondition_target_not_clear": 2,
+    "precondition_rotate_not_on_table": 1
+  },
+  "failed_samples": [
+    {
+      "episode_uid": "Easy/Train/Easy_Train::ep_31",
+      "subset": "Easy/Train/Easy_Train",
+      "has_reorient": true,
+      "num_skill_steps": 5,
+      "pddl_goal": "(and\n        (on_table block_red1 workspace_table)\n        (on block_g block_red1)\n        (on block_5 block_g)\n        (clear block_5)\n        (ori_of block_g o2)\n        (ori_of block_5 o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "stack",
+          "block": "block_g",
+          "on": "block_red1"
+        },
+        {
+          "skill": "stack",
+          "block": "block_5",
+          "on": "block_g"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_5",
+          "target_xy": [
+            0.352,
+            0.103
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_5",
+          "direction": "right"
+        },
+        {
+          "skill": "stack",
+          "block": "block_5",
+          "on": "block_g"
+        }
+      ],
+      "result": {
+        "reward": 0.25,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 5,
+        "pred_steps": 5,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 4,
+        "satisfied_conjuncts": 5,
+        "total_conjuncts": 6,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Easy/Train/Easy_Train::ep_6048",
+      "subset": "Easy/Train/Easy_Train",
+      "has_reorient": false,
+      "num_skill_steps": 4,
+      "pddl_goal": "(and\n        (on_table block_blue workspace_table)\n        (on block_white2 block_blue)\n        (on block_q block_white2)\n        (clear block_q)\n        (ori_of block_q o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_white",
+          "target_xy": [
+            0.343,
+            -0.101
+          ]
+        },
+        {
+          "skill": "stack",
+          "block": "block_white2",
+          "on": "block_blue"
+        },
+        {
+          "skill": "stack",
+          "block": "block_white2",
+          "on": "block_blue"
+        },
+        {
+          "skill": "stack",
+          "block": "block_q",
+          "on": "block_white2"
+        }
+      ],
+      "result": {
+        "reward": 0.175,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": false,
+        "valid_steps": 2,
+        "pred_steps": 4,
+        "valid_step_ratio": 0.5,
+        "initial_satisfied_conjuncts": 3,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": "precondition_target_not_clear:block_blue(blocked_by=block_white2)",
+        "failed_step_index": 2,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Easy/Train/Easy_Train::ep_12430",
+      "subset": "Easy/Train/Easy_Train",
+      "has_reorient": false,
+      "num_skill_steps": 5,
+      "pddl_goal": "(and\n        (on_table block_g workspace_table)\n        (on block_g_2 block_g)\n        (on block_1 block_g_2)\n        (clear block_1)\n        (ori_of block_g o2)\n        (ori_of block_g_2 o2)\n        (ori_of block_1 o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_w",
+          "target_xy": [
+            0.59,
+            -0.025
+          ]
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_w",
+          "target_xy": [
+            0.302,
+            0.041
+          ]
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_1",
+          "target_xy": [
+            0.541,
+            -0.121
+          ]
+        },
+        {
+          "skill": "stack",
+          "block": "block_g_2",
+          "on": "block_g"
+        },
+        {
+          "skill": "stack",
+          "block": "block_1",
+          "on": "block_g_2"
+        }
+      ],
+      "result": {
+        "reward": 0.1,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": false,
+        "valid_steps": 0,
+        "pred_steps": 5,
+        "valid_step_ratio": 0.0,
+        "initial_satisfied_conjuncts": 6,
+        "satisfied_conjuncts": 6,
+        "total_conjuncts": 7,
+        "failure_reason": "collision:block_w->[0.59, -0.025]_with_block_g(dist=0.006<0.0504)",
+        "failed_step_index": 0,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Easy/Train/Easy_Train::ep_12431",
+      "subset": "Easy/Train/Easy_Train",
+      "has_reorient": false,
+      "num_skill_steps": 5,
+      "pddl_goal": "(and\n        (on_table block_d workspace_table)\n        (on block_q block_d)\n        (on block_e block_q)\n        (clear block_e)\n        (ori_of block_d o2)\n        (ori_of block_q o2)\n        (ori_of block_e o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_v",
+          "target_xy": [
+            0.426,
+            -0.184
+          ]
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_v",
+          "target_xy": [
+            0.459,
+            -0.017
+          ]
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_e",
+          "target_xy": [
+            0.34,
+            -0.054
+          ]
+        },
+        {
+          "skill": "stack",
+          "block": "block_q",
+          "on": "block_d"
+        },
+        {
+          "skill": "stack",
+          "block": "block_e",
+          "on": "block_q"
+        }
+      ],
+      "result": {
+        "reward": 0.1,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": false,
+        "valid_steps": 0,
+        "pred_steps": 5,
+        "valid_step_ratio": 0.0,
+        "initial_satisfied_conjuncts": 6,
+        "satisfied_conjuncts": 6,
+        "total_conjuncts": 7,
+        "failure_reason": "collision:block_v->[0.426, -0.184]_with_block_d(dist=0.006<0.0504)",
+        "failed_step_index": 0,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Easy/Train/Easy_Train::ep_19211",
+      "subset": "Easy/Train/Easy_Train",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_1 workspace_table)\n        (on block_f block_1)\n        (on block_3 block_f)\n        (clear block_3)\n        (ori_of block_1 o2)\n        (ori_of block_f o2)\n        (ori_of block_3 o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_e",
+          "target_xy": [
+            0.516,
+            -0.285
+          ]
+        },
+        {
+          "skill": "stack",
+          "block": "block_f",
+          "on": "block_1"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_v_2",
+          "target_xy": [
+            0.367,
+            -0.127
+          ]
+        },
+        {
+          "skill": "rotate",
+          "block": "block_f",
+          "direction": "cw"
+        },
+        {
+          "skill": "stack",
+          "block": "block_f",
+          "on": "block_1"
+        },
+        {
+          "skill": "stack",
+          "block": "block_3",
+          "on": "block_f"
+        }
+      ],
+      "result": {
+        "reward": 0.2,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": false,
+        "valid_steps": 3,
+        "pred_steps": 6,
+        "valid_step_ratio": 0.5,
+        "initial_satisfied_conjuncts": 4,
+        "satisfied_conjuncts": 6,
+        "total_conjuncts": 7,
+        "failure_reason": "precondition_rotate_not_on_table:block_f(on=block_1)",
+        "failed_step_index": 3,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Easy/Train/Easy_Train::ep_25845",
+      "subset": "Easy/Train/Easy_Train",
+      "has_reorient": true,
+      "num_skill_steps": 5,
+      "pddl_goal": "(and\n        (on_table block_1 workspace_table)\n        (on block_white3 block_1)\n        (on block_f block_white3)\n        (clear block_f)\n        (ori_of block_1 o2)\n        (ori_of block_f o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_f",
+          "target_xy": [
+            0.574,
+            -0.078
+          ]
+        },
+        {
+          "skill": "stack",
+          "block": "block_white3",
+          "on": "block_1"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_f",
+          "target_xy": [
+            0.56,
+            0.02
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_f",
+          "direction": "forward"
+        },
+        {
+          "skill": "stack",
+          "block": "block_f",
+          "on": "block_white3"
+        }
+      ],
+      "result": {
+        "reward": 0.25,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 5,
+        "pred_steps": 5,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 4,
+        "satisfied_conjuncts": 5,
+        "total_conjuncts": 6,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_1014",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 4,
+      "pddl_goal": "(and\n        (on_table block_white workspace_table)\n        (on block_m block_white)\n        (on block_green block_m)\n        (clear block_green)\n        (ori_of block_m o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_m",
+          "target_xy": [
+            0.292,
+            -0.162
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_m",
+          "direction": "right"
+        },
+        {
+          "skill": "stack",
+          "block": "block_m",
+          "on": "block_white"
+        },
+        {
+          "skill": "stack",
+          "block": "block_green",
+          "on": "block_m"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 4,
+        "pred_steps": 4,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_1022",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 5,
+      "pddl_goal": "(and\n        (on_table block_blue workspace_table)\n        (on block_e block_blue)\n        (on block_red2 block_e)\n        (clear block_red2)\n        (ori_of block_e o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_e",
+          "target_xy": [
+            0.387,
+            -0.148
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_e",
+          "direction": "right"
+        },
+        {
+          "skill": "flip",
+          "block": "block_e",
+          "direction": "right"
+        },
+        {
+          "skill": "stack",
+          "block": "block_e",
+          "on": "block_blue"
+        },
+        {
+          "skill": "stack",
+          "block": "block_red2",
+          "on": "block_e"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 5,
+        "pred_steps": 5,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_1023",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 4,
+      "pddl_goal": "(and\n        (on_table block_white workspace_table)\n        (on block_d block_white)\n        (on block_red1 block_d)\n        (clear block_red1)\n        (ori_of block_d o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_d",
+          "target_xy": [
+            0.298,
+            0.063
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_d",
+          "direction": "right"
+        },
+        {
+          "skill": "stack",
+          "block": "block_d",
+          "on": "block_white"
+        },
+        {
+          "skill": "stack",
+          "block": "block_red1",
+          "on": "block_d"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 4,
+        "pred_steps": 4,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_1024",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_red1 workspace_table)\n        (on block_q block_red1)\n        (on block_green2 block_q)\n        (clear block_green2)\n        (ori_of block_q o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_q",
+          "target_xy": [
+            0.291,
+            0.159
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_q",
+          "direction": "right"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_q",
+          "target_xy": [
+            0.551,
+            0.049
+          ]
+        },
+        {
+          "skill": "rotate",
+          "block": "block_q",
+          "direction": "cw"
+        },
+        {
+          "skill": "stack",
+          "block": "block_q",
+          "on": "block_red1"
+        },
+        {
+          "skill": "stack",
+          "block": "block_green2",
+          "on": "block_q"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_1025",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_blue workspace_table)\n        (on block_y block_blue)\n        (on block_red1 block_y)\n        (clear block_red1)\n        (ori_of block_y o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_y",
+          "target_xy": [
+            0.318,
+            -0.023
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_y",
+          "direction": "right"
+        },
+        {
+          "skill": "flip",
+          "block": "block_y",
+          "direction": "right"
+        },
+        {
+          "skill": "flip",
+          "block": "block_y",
+          "direction": "left"
+        },
+        {
+          "skill": "stack",
+          "block": "block_y",
+          "on": "block_blue"
+        },
+        {
+          "skill": "stack",
+          "block": "block_red1",
+          "on": "block_y"
+        }
+      ],
+      "result": {
+        "reward": 0.3,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_1537",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 4,
+      "pddl_goal": "(and\n        (on_table block_red1 workspace_table)\n        (on block_red2 block_red1)\n        (on block_g block_red2)\n        (clear block_g)\n        (ori_of block_g o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "flip",
+          "block": "block_g",
+          "direction": "backward"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_g",
+          "target_xy": [
+            0.498,
+            -0.005
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_g",
+          "direction": "backward"
+        },
+        {
+          "skill": "stack",
+          "block": "block_g",
+          "on": "block_red2"
+        }
+      ],
+      "result": {
+        "reward": 0.25,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 4,
+        "pred_steps": 4,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 3,
+        "satisfied_conjuncts": 4,
+        "total_conjuncts": 5,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_1836",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 4,
+      "pddl_goal": "(and\n        (on_table block_white workspace_table)\n        (on block_d block_white)\n        (on block_q block_d)\n        (clear block_q)\n        (ori_of block_d o2)\n        (ori_of block_q o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "flip",
+          "block": "block_q",
+          "direction": "right"
+        },
+        {
+          "skill": "place_on_table",
+          "block": "block_q",
+          "target_xy": [
+            0.309,
+            -0.138
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_q",
+          "direction": "backward"
+        },
+        {
+          "skill": "stack",
+          "block": "block_q",
+          "on": "block_d"
+        }
+      ],
+      "result": {
+        "reward": 0.25,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 4,
+        "pred_steps": 4,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 4,
+        "satisfied_conjuncts": 5,
+        "total_conjuncts": 6,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_2376",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 6,
+      "pddl_goal": "(and\n        (on_table block_3 workspace_table)\n        (on block_white block_3)\n        (on block_3_2 block_white)\n        (clear block_3_2)\n        (ori_of block_3 o2)\n        (ori_of block_3_2 o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "place_on_table",
+          "block": "block_d",
+          "target_xy": [
+            0.333,
+            -0.237
+          ]
+        },
+        {
+          "skill": "flip",
+          "block": "block_3",
+          "direction": "left"
+        },
+        {
+          "skill": "stack",
+          "block": "block_white",
+          "on": "block_3"
+        },
+        {
+          "skill": "flip",
+          "block": "block_3_2",
+          "direction": "right"
+        },
+        {
+          "skill": "flip",
+          "block": "block_3_2",
+          "direction": "left"
+        },
+        {
+          "skill": "stack",
+          "block": "block_3_2",
+          "on": "block_white"
+        }
+      ],
+      "result": {
+        "reward": 0.325,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 6,
+        "pred_steps": 6,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 2,
+        "satisfied_conjuncts": 5,
+        "total_conjuncts": 6,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    },
+    {
+      "episode_uid": "Hard/Train/Hard_Train::ep_2911",
+      "subset": "Hard/Train/Hard_Train",
+      "has_reorient": true,
+      "num_skill_steps": 3,
+      "pddl_goal": "(and\n        (on_table block_1 workspace_table)\n        (on block_x block_1)\n        (on block_l block_x)\n        (clear block_l)\n        (ori_of block_1 o2)\n        (or (ori_of block_x o2) (ori_of block_x o4) (ori_of block_x o10) (ori_of block_x o12))\n        (ori_of block_l o2)\n    )",
+      "expert_plan": [
+        {
+          "skill": "flip",
+          "block": "block_l",
+          "direction": "right"
+        },
+        {
+          "skill": "flip",
+          "block": "block_l",
+          "direction": "backward"
+        },
+        {
+          "skill": "stack",
+          "block": "block_l",
+          "on": "block_x"
+        }
+      ],
+      "result": {
+        "reward": 0.25,
+        "format_valid": true,
+        "goal_success": false,
+        "all_steps_valid": true,
+        "valid_steps": 3,
+        "pred_steps": 3,
+        "valid_step_ratio": 1.0,
+        "initial_satisfied_conjuncts": 5,
+        "satisfied_conjuncts": 6,
+        "total_conjuncts": 7,
+        "failure_reason": null,
+        "failed_step_index": null,
+        "has_hint_leak": false
+      }
+    }
+  ]
+}
