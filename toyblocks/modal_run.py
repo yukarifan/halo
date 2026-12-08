@@ -554,6 +554,110 @@ def eval_sweep(
 
 
 @app.function(
+    image=vllm_image,
+    gpu=GPU_SPEC,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=2 * 3600,
+)
+def eval_warm_soup(
+    base_ckpt: str = "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3b/checkpoint-200",
+    rl_ckpt: str = "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4/checkpoint-120",
+    alphas: str = "0.25,0.4,0.55,0.7",
+    out_prefix: str = "gemma-4-e2b-toyblocks-grpo-r4-warm",
+    dataset: str = "akse/llm4toyblocks:grpo",
+    split: str = "validation",
+    seed: int = 42,
+    temperature: float = 0.2,
+    max_tokens: int = 1024,
+) -> dict[str, Any]:
+    """WARM linear weight interpolation between a KL-close base policy and its RL iterate, evaluated on validation."""
+    import gc
+    import shutil
+    import sys
+
+    import torch
+    from datasets import load_dataset
+    from safetensors.torch import load_file, save_file
+    from vllm import LLM, SamplingParams
+
+    _ensure_volume_dirs()
+    volume.reload()
+    sys.path.insert(0, "/workspace/toyblocks/src")
+    from eval_toyblocks import score_predictions
+
+    base_dir = Path(base_ckpt)
+    rl_dir = Path(rl_ckpt)
+    base_sd = load_file(str(base_dir / "model.safetensors"))
+    rl_sd = load_file(str(rl_dir / "model.safetensors"))
+
+    repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
+    rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
+    params = SamplingParams(temperature=temperature, max_tokens=max_tokens, seed=seed)
+
+    alpha_list = [float(a.strip()) for a in alphas.split(",") if a.strip()]
+    results = []
+    for alpha in alpha_list:
+        tag = f"{out_prefix}-a{int(round(alpha*100)):02d}"
+        out_dir = Path(f"/mnt/halo/checkpoints/{tag}")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for f in base_dir.iterdir():
+            if f.is_file() and f.name != "model.safetensors" and not f.name.endswith(".pt"):
+                shutil.copy2(f, out_dir / f.name)
+        merged = {
+            k: ((1.0 - alpha) * base_sd[k].float() + alpha * rl_sd[k].float()).to(base_sd[k].dtype)
+            for k in base_sd
+        }
+        save_file(merged, str(out_dir / "model.safetensors"))
+        del merged
+        gc.collect()
+
+        print(f"\n[Modal WARM] Evaluating alpha={alpha} ({out_dir}) on {split} ...", flush=True)
+        llm = LLM(model=str(out_dir), dtype="bfloat16", max_model_len=2048, trust_remote_code=True)
+        tokenizer = llm.get_tokenizer()
+        formatted_prompts = [
+            tokenizer.apply_chat_template(r["prompt"], tokenize=False, add_generation_prompt=True)
+            for r in rows
+        ]
+        outputs = llm.generate(formatted_prompts, params)
+        completions = [o.outputs[0].text for o in outputs]
+        scored = score_predictions(rows, completions, clearance=0.005)
+        ov = scored["metrics"]["overall"]
+        entry = {
+            "alpha": alpha,
+            "checkpoint": str(out_dir),
+            "goal_success_rate": ov["goal_success_rate"],
+            "format_valid_rate": ov["format_valid_rate"],
+            "mean_reward": ov["mean_reward"],
+            "pick_place": scored["metrics"]["pick_place"]["goal_success_rate"],
+            "reorient": scored["metrics"]["reorient"]["goal_success_rate"],
+            "rotate": scored["metrics"]["rotate"]["goal_success_rate"],
+            "steps_2_6": scored["metrics"]["steps_2_6"]["goal_success_rate"],
+            "steps_7_8": scored["metrics"]["steps_7_8"]["goal_success_rate"],
+            "failure_reasons": scored["failure_reasons"],
+        }
+        results.append(entry)
+        print(
+            f"  [alpha={alpha:.2f}] goal={entry['goal_success_rate']*100:.2f}% | fmt={entry['format_valid_rate']*100:.2f}% | "
+            f"pp={entry['pick_place']*100:.2f}% | reori={entry['reorient']*100:.2f}% | "
+            f"rot={entry['rotate']*100:.2f}% | 7_8={entry['steps_7_8']*100:.2f}% | rew={entry['mean_reward']:.4f} | "
+            f"fails={entry['failure_reasons']}",
+            flush=True,
+        )
+        del llm
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    best = max(results, key=lambda x: (x["goal_success_rate"], x["mean_reward"]))
+    summary = {"base_ckpt": base_ckpt, "rl_ckpt": rl_ckpt, "split": split, "best": best, "results": results}
+    out_json = Path(f"/mnt/halo/evals/{out_prefix}_{split}.json")
+    out_json.write_text(json.dumps(summary, indent=2))
+    volume.commit()
+    print(f"\n[Modal WARM] BEST: alpha={best['alpha']} -> goal={best['goal_success_rate']*100:.2f}%, fmt={best['format_valid_rate']*100:.2f}%")
+    return summary
+
+
+@app.function(
     image=halo_image,
     gpu=GPU_SPEC,
     volumes={"/mnt/halo": volume},

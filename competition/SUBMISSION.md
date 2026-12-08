@@ -34,10 +34,13 @@ All results are 3-seed means (`seeds=[42, 43, 44]`, `temperature=0.2`, `max_toke
 | 3-Epoch SFT (`akse/gemma-4-e2b-toyblocks-sft`) | 87.17% | 99.53% | 98.49% | 75.08% | 46.26% | 92.43% | 70.00% | 0.9027 |
 | Offline GRPO r1 (uncalibrated ablation: `batch=8, lr=5e-6, kl=0.02, quantile_norm`) | 26.13% | 27.62% | 12.27% | 40.94% | 27.89% | 24.54% | 31.33% | 0.2654 |
 | Offline GRPO r2 (`batch=64, lr=1.5e-6, kl=0.08, z_norm+grpo, contrast-filtered`) | 89.83% | 99.38% | 98.64% | 80.42% | 59.86% | 93.46% | 78.00% | 0.9212 |
-| **Iterative Offline GRPO r3b (`+2,232` hard RLVR prompts, `kl=0.10, lr=1e-6, emphasis=1.3`)** | **92.88%** | **99.30%** | **98.94%** | **86.41%** | **66.67%** | **95.50%** | **84.33%** | **0.9421** |
+| Iterative Offline GRPO r3b (`+2,232` hard RLVR prompts, `kl=0.10, lr=1e-6, emphasis=1.3`) | 92.88% | 99.30% | 98.94% | 86.41% | 66.67% | 95.50% | 84.33% | 0.9421 |
+| Iterative GRPO r4 + WARM `α=0.40` (`+2,200` more `rotate` prompts, `3,983` total `rotate`) | 93.19% | 99.53% | 99.24% | 86.73% | 65.31% | 96.01% | 84.00% | 0.9452 |
+| **Iterative GRPO r4 + WARM `α=0.70` (`0.30·r3b_200 + 0.70·r4_120`, `akse/gemma-4-e2b-toyblocks-grpo`)** | **93.50%** | **97.42%** | **99.39%** | **87.21%** | **72.79%** | **97.14%** | **81.67%** | **0.9432** |
 
-- **Total improvement over base model:** `+91.94` percentage points (`0.94%` → `92.88%`, seeds `92.72% / 94.37% / 91.55%`).
-- **Pure RLVR gain over SFT:** `+5.71` pts overall, `+11.33` pts on `reorient`, **`+20.41` pts on `rotate`**, and **`+14.33` pts on `7–8`-step plans** with zero format degradation (`99.30%` format valid).
+- **Total improvement over base model:** `+92.56` percentage points (`0.94%` → `93.50%`, seeds `93.66% / 94.13% / 92.72%`).
+- **Pure RLVR gain over SFT:** `+6.33` pts overall, `+12.13` pts on `reorient`, **`+26.53` pts on `rotate`** (`46.26%` → `72.79%`, hitting `75.51%` on seeds 42 & 43), and `+4.71` pts on `2–6`-step plans (`97.14%`), with `pick_place` at `99.39%`.
+- **Why WARM weight interpolation worked:** Round 4 (`5,017` pure contrast groups with `3,983` `rotate` prompts) halved remaining spatial errors (`goal_not_satisfied` fell from `17` → `8` on `validation`, `96.5%` conditional spatial accuracy), while linear interpolation (`toyblocks/src/merge_warm.py`) between `r3b/checkpoint-200` and `r4/checkpoint-120` moved smoothly along the KL–reward Pareto frontier, beating both endpoints on `validation` (`94.84%` vs `94.13%` and `91.31%`) and held-out `test_ood` (`93.50%` vs `92.88%`).
 - Final checkpoint: `akse/gemma-4-e2b-toyblocks-grpo` (currently private; will be made public before cutoff).
 
 ## How to reproduce

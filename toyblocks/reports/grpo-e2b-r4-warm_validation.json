@@ -1,0 +1,119 @@
+{
+  "base_ckpt": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r3b/checkpoint-200",
+  "rl_ckpt": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4/checkpoint-120",
+  "split": "validation",
+  "best": {
+    "alpha": 0.7,
+    "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a70",
+    "goal_success_rate": 0.9484,
+    "format_valid_rate": 0.9789,
+    "mean_reward": 0.954,
+    "pick_place": 0.9955,
+    "reorient": 0.8981,
+    "rotate": 0.7586,
+    "steps_2_6": 0.9724,
+    "steps_7_8": 0.87,
+    "failure_reasons": {
+      "goal_not_satisfied": 8,
+      "missing_think_block": 3,
+      "precondition_flip_not_on_table": 2,
+      "json_decode_error": 2,
+      "collision": 2,
+      "precondition_target_not_clear": 1,
+      "step_3_invalid_block": 1,
+      "step_4_invalid_rotate_direction": 1,
+      "step_2_invalid_block": 1,
+      "step_2_invalid_rotate_direction": 1
+    }
+  },
+  "results": [
+    {
+      "alpha": 0.25,
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a25",
+      "goal_success_rate": 0.9296,
+      "format_valid_rate": 0.993,
+      "mean_reward": 0.9434,
+      "pick_place": 0.9864,
+      "reorient": 0.8689,
+      "rotate": 0.7069,
+      "steps_2_6": 0.9417,
+      "steps_7_8": 0.89,
+      "failure_reasons": {
+        "goal_not_satisfied": 17,
+        "precondition_target_not_clear": 5,
+        "precondition_flip_not_on_table": 2,
+        "missing_think_block": 2,
+        "precondition_rotate_not_on_table": 1,
+        "step_4_invalid_rotate_direction": 1,
+        "precondition_stack_self": 1,
+        "precondition_block_not_clear": 1
+      }
+    },
+    {
+      "alpha": 0.4,
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a40",
+      "goal_success_rate": 0.946,
+      "format_valid_rate": 0.993,
+      "mean_reward": 0.9573,
+      "pick_place": 1.0,
+      "reorient": 0.8883,
+      "rotate": 0.7241,
+      "steps_2_6": 0.9601,
+      "steps_7_8": 0.9,
+      "failure_reasons": {
+        "goal_not_satisfied": 18,
+        "precondition_target_not_clear": 2,
+        "json_decode_error": 1,
+        "missing_think_block": 1,
+        "step_4_invalid_rotate_direction": 1
+      }
+    },
+    {
+      "alpha": 0.55,
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a55",
+      "goal_success_rate": 0.9437,
+      "format_valid_rate": 0.9742,
+      "mean_reward": 0.9496,
+      "pick_place": 1.0,
+      "reorient": 0.8835,
+      "rotate": 0.7069,
+      "steps_2_6": 0.9755,
+      "steps_7_8": 0.84,
+      "failure_reasons": {
+        "goal_not_satisfied": 8,
+        "missing_think_block": 6,
+        "precondition_target_not_clear": 2,
+        "precondition_flip_not_on_table": 2,
+        "step_3_invalid_block": 2,
+        "json_decode_error": 1,
+        "step_5_invalid_flip_direction": 1,
+        "collision": 1,
+        "step_4_invalid_block": 1
+      }
+    },
+    {
+      "alpha": 0.7,
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a70",
+      "goal_success_rate": 0.9484,
+      "format_valid_rate": 0.9789,
+      "mean_reward": 0.954,
+      "pick_place": 0.9955,
+      "reorient": 0.8981,
+      "rotate": 0.7586,
+      "steps_2_6": 0.9724,
+      "steps_7_8": 0.87,
+      "failure_reasons": {
+        "goal_not_satisfied": 8,
+        "missing_think_block": 3,
+        "precondition_flip_not_on_table": 2,
+        "json_decode_error": 2,
+        "collision": 2,
+        "precondition_target_not_clear": 1,
+        "step_3_invalid_block": 1,
+        "step_4_invalid_rotate_direction": 1,
+        "step_2_invalid_block": 1,
+        "step_2_invalid_rotate_direction": 1
+      }
+    }
+  ]
+}

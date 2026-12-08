@@ -26,7 +26,7 @@ partner_tracks:
 
 title: "Pure-text ToyBlocks 3D tabletop spatial planning with SFT + Iterative Offline GRPO on Gemma 4 E2B"
 
-description: "Built a pure-text spatial planning data pipeline from allenai/toyblocks-data (2-8 skill steps, pick/place + 24-state cube flip/rotate, zero video downloads, 4,936 train / 426 val / 426 held-out-block test_ood + 2,232 mined Hard_Train rotate/7-8 step RLVR prompts), distilled verified CoT trajectories, integrated a deterministic zero-simulation PDDL + 2D collision + 24-state cube orientation RLVR grader (source: toyblocks) into Halo, and post-trained google/gemma-4-E2B-it on a single Modal H100 via 3-epoch SFT followed by 2 rounds of contrast-filtered, KL-anchored Iterative Offline GRPO (z_norm + grpo + best_completion_emphasis=1.3), raising held-out unseen-block goal success from 0.94% to 92.88% (+91.94 pts; +5.71 pts over SFT, +20.41 pts on rotate, +14.33 pts on 7-8 step plans)."
+description: "Built a pure-text spatial planning data pipeline from allenai/toyblocks-data (2-8 skill steps, pick/place + 24-state cube flip/rotate, zero video downloads, 4,936 train / 426 val / 426 held-out-block test_ood + 4,432 mined Hard_Train rotate/7-8 step RLVR prompts), distilled verified CoT trajectories, integrated a deterministic zero-simulation PDDL + 2D collision + 24-state cube orientation RLVR grader (source: toyblocks) into Halo, and post-trained google/gemma-4-E2B-it on a single Modal H100 via 3-epoch SFT followed by 3 rounds of contrast-filtered, KL-anchored Iterative Offline GRPO (z_norm + grpo + best_completion_emphasis) and WARM weight interpolation (alpha=0.70 between r3b/ckpt-200 and r4/ckpt-120), raising held-out unseen-block goal success from 0.94% to 93.50% (+92.56 pts; +6.33 pts over SFT, +26.53 pts on rotate, +12.13 pts on reorient, 97.14% on steps 2-6)."
 
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
@@ -47,21 +47,23 @@ result:
   metric: "goal_success_rate"
   unit: "%"
   baseline: 0.94
-  value: 92.88
+  value: 93.50
   repeats: 3
   seed: 42
   conditions: "akse/llm4toyblocks:grpo test_ood (426 held-out unseen-block episodes, 2-8 skill steps), vLLM bf16, temperature=0.2, max_tokens=1024, seeds=[42,43,44]"
   points:
-    - {label: "overall (426 eps)", baseline: 0.94, value: 92.88}
-    - {label: "pick_place (220 eps)", baseline: 1.82, value: 98.94}
-    - {label: "reorient (206 eps)", baseline: 0.00, value: 86.41}
-    - {label: "rotate (49 eps)", baseline: 0.00, value: 66.67}
-    - {label: "steps_2_6 (326 eps)", baseline: 1.23, value: 95.50}
-    - {label: "steps_7_8 (100 eps)", baseline: 0.00, value: 84.33}
-    - {label: "format_valid (426 eps)", baseline: 7.36, value: 99.30}
+    - {label: "overall (426 eps)", baseline: 0.94, value: 93.50}
+    - {label: "pick_place (220 eps)", baseline: 1.82, value: 99.39}
+    - {label: "reorient (206 eps)", baseline: 0.00, value: 87.21}
+    - {label: "rotate (49 eps)", baseline: 0.00, value: 72.79}
+    - {label: "steps_2_6 (326 eps)", baseline: 1.23, value: 97.14}
+    - {label: "steps_7_8 (100 eps)", baseline: 0.00, value: 81.67}
+    - {label: "format_valid (426 eps)", baseline: 7.36, value: 97.42}
     - {label: "SFT intermediate vs base (426 eps)", baseline: 0.94, value: 87.17}
     - {label: "GRPO r2 vs SFT (426 eps)", baseline: 87.17, value: 89.83}
     - {label: "GRPO r3b vs SFT (426 eps)", baseline: 87.17, value: 92.88}
+    - {label: "GRPO r4 WARM a40 vs SFT (426 eps)", baseline: 87.17, value: 93.19}
+    - {label: "GRPO r4 WARM a70 vs SFT (426 eps)", baseline: 87.17, value: 93.50}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -115,6 +117,10 @@ artifacts:
   - "toyblocks/reports/grpo-e2b-r2_validation_sweep.json"
   - "toyblocks/reports/grpo-e2b-r3_validation_sweep.json"
   - "toyblocks/reports/grpo-e2b-r3b_validation_sweep.json"
+  - "toyblocks/reports/grpo-e2b-r4_validation_sweep.json"
+  - "toyblocks/reports/grpo-e2b-r4-warm_validation.json"
+  - "toyblocks/reports/grpo-e2b-r4-warm-a40_test_ood.json"
+  - "toyblocks/reports/grpo-e2b-r4-warm-a70_test_ood.json"
 agents:
   - {name: "Antigravity", model: "Gemini 4 Neon (High) / Gemini Pro"}
 notes: "Draft ready for user review (final_review: false). Before cutoff: make akse/llm4toyblocks and akse/gemma-4-e2b-toyblocks-grpo public on HuggingFace, publish writeup, post on X, attach trajectories if desired, set final_review: true, and push to public fork."
