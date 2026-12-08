@@ -66,25 +66,12 @@ COMMON_ENV = {
 
 
 def _overlay_local_code(img: modal.Image) -> modal.Image:
-    """Mount our ToyBlocks pipeline, configs, and native Halo reward grader onto /workspace."""
+    """Mount our competition-branch halo/, scripts/, and toyblocks/ onto /workspace (keeps Modal in sync with git)."""
+    ignore = ["**/__pycache__/**", "**/*.pyc"]
     return (
-        img.add_local_dir(REPO_ROOT / "toyblocks", remote_path="/workspace/toyblocks")
-        .add_local_file(
-            REPO_ROOT / "halo/rewards/graders/toyblocks.py",
-            remote_path="/workspace/halo/rewards/graders/toyblocks.py",
-        )
-        .add_local_file(
-            REPO_ROOT / "halo/rewards/graders/verifiable.py",
-            remote_path="/workspace/halo/rewards/graders/verifiable.py",
-        )
-        .add_local_file(
-            REPO_ROOT / "halo/configs/grpo_online.py",
-            remote_path="/workspace/halo/configs/grpo_online.py",
-        )
-        .add_local_file(
-            REPO_ROOT / "halo/entrypoints/offline_reward_scoring.py",
-            remote_path="/workspace/halo/entrypoints/offline_reward_scoring.py",
-        )
+        img.add_local_dir(REPO_ROOT / "halo", remote_path="/workspace/halo", ignore=ignore)
+        .add_local_dir(REPO_ROOT / "scripts", remote_path="/workspace/scripts", ignore=ignore)
+        .add_local_dir(REPO_ROOT / "toyblocks", remote_path="/workspace/toyblocks", ignore=ignore)
     )
 
 
@@ -97,12 +84,14 @@ halo_image = _overlay_local_code(
     .env({"PYTHONPATH": "/workspace", **COMMON_ENV})
 )
 
-# Per human-docs/modal.md: vLLM image needs modal installed into its own Python so PYTHONPATH stays intact.
 vllm_image = (
-    modal.Image.from_registry(VLLM_REGISTRY)
-    .entrypoint([])
-    .run_commands(f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}' datasets")
-    .env({"VLLM_SERVER_DEV_MODE": "0", **COMMON_ENV})
+    modal.Image.from_registry(VLLM_REGISTRY, setup_dockerfile_commands=["ENTRYPOINT []"])
+    .run_commands(
+        'command -v python >/dev/null 2>&1 || ln -sf "$(command -v python3)" /usr/local/bin/python',
+        "python --version",
+        f"python -m pip install --no-cache-dir 'modal=={modal.__version__}' datasets",
+    )
+    .env({"PYTHONPATH": "/workspace", "VLLM_SERVER_DEV_MODE": "0", **COMMON_ENV})
     .add_local_dir(REPO_ROOT / "toyblocks", remote_path="/workspace/toyblocks")
 )
 
