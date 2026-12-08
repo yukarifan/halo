@@ -16,6 +16,7 @@ from halo.environments.protocols.react import build_react_math_environment, buil
 from halo.environments.tasks.coding.code_contests import CodeContestsEnvironment
 from halo.environments.tasks.coding.swe import SweEnvironment
 from halo.environments.tasks.qa import ExamQAEnvironment, build_qa_search_environment
+from halo.environments.toyblocks import ToyBlocksEnvironment
 from halo.environments.tools.definitions import NativeToolRegistry
 from halo.environments.tools.toolsets import (
     build_code_tools,
@@ -112,6 +113,7 @@ def _register_builtins():
     """Every factory forwards the full env_config, so YAML ``environment_kwargs`` reach the environment."""
     register_environment("react_math", lambda c: build_react_math_environment(**c))
     register_environment("react_search", lambda c: build_react_search_environment(**c))
+    register_environment("toyblocks", lambda c: ToyBlocksEnvironment(**c))
 
     register_environment(
         "native_math",

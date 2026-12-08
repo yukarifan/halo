@@ -44,7 +44,7 @@ from typing import Any
 import modal
 
 GPU_SPEC = os.environ.get("HALO_MODAL_GPU", "H100")
-IS_BLACKWELL = GPU_SPEC.upper().startswith("B200")
+IS_BLACKWELL = GPU_SPEC.upper().startswith(("B200", "RTX-PRO-6000", "PRO-6000"))
 HALO_IMAGE_TAG = "blackwell-1.3.0" if IS_BLACKWELL else "hopper-1.3.0"
 HALO_REGISTRY = f"public.ecr.aws/whitecircle/halo:{HALO_IMAGE_TAG}"
 VLLM_REGISTRY = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
@@ -654,6 +654,351 @@ def eval_warm_soup(
     out_json.write_text(json.dumps(summary, indent=2))
     volume.commit()
     print(f"\n[Modal WARM] BEST: alpha={best['alpha']} -> goal={best['goal_success_rate']*100:.2f}%, fmt={best['format_valid_rate']*100:.2f}%")
+    return summary
+
+
+@app.function(
+    image=vllm_image,
+    gpu=GPU_SPEC,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=2 * 3600,
+)
+def eval_multiturn(
+    model: str = "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a70",
+    dataset: str = "akse/llm4toyblocks:grpo",
+    split: str = "test_ood",
+    tag: str = "mt-eval",
+    seeds: str = "42,43,44",
+    max_turns: int = 4,
+    temperature: float = 0.2,
+    max_tokens: int = 1024,
+    max_samples: int = 0,
+    clearance: float = 0.005,
+) -> dict[str, Any]:
+    """Batched closed-loop multi-turn ToyBlocks simulation eval across all episodes in parallel on 1 GPU."""
+    import sys
+    from collections import Counter
+    from statistics import mean
+
+    from datasets import load_dataset
+    from vllm import LLM, SamplingParams
+
+    _ensure_volume_dirs()
+    volume.reload()
+    sys.path.insert(0, "/workspace/toyblocks/src")
+    from sim_env import ToyBlocksSim
+
+    resolved_model = _resolve_latest_checkpoint(model)
+    repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
+    rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
+    if max_samples > 0:
+        rows = rows[:max_samples]
+
+    print(
+        f"[Modal MultiTurn Eval] Loading {resolved_model} on {GPU_SPEC} for {len(rows)} eps ({split}, max_turns={max_turns}) ...",
+        flush=True,
+    )
+    llm = LLM(model=resolved_model, dtype="bfloat16", max_model_len=4096, trust_remote_code=True)
+    tokenizer = llm.get_tokenizer()
+
+    seed_list = [int(s.strip()) for s in seeds.split(",") if s.strip()]
+    per_seed = []
+    for seed in seed_list:
+        sims = [ToyBlocksSim(r["ground_truth"], max_turns=max_turns, clearance=clearance) for r in rows]
+        convs = [[dict(m) for m in r["prompt"]] for r in rows]
+
+        for turn in range(1, max_turns + 1):
+            active_idx = [i for i, s in enumerate(sims) if not s.done]
+            if not active_idx:
+                break
+            prompts_text = [
+                tokenizer.apply_chat_template(convs[i], tokenize=False, add_generation_prompt=True)
+                for i in active_idx
+            ]
+            params = SamplingParams(temperature=temperature, max_tokens=max_tokens, seed=seed + turn * 1000)
+            outputs = llm.generate(prompts_text, params)
+            for i, out in zip(active_idx, outputs, strict=True):
+                reply = out.outputs[0].text
+                convs[i].append({"role": "assistant", "content": reply})
+                res = sims[i].step(reply)
+                if not res.done:
+                    convs[i].append({"role": "user", "content": res.observation})
+
+        def _slice_stats(indices: list[int]) -> dict[str, Any]:
+            n = len(indices)
+            if n == 0:
+                return {"n": 0, "goal_success_rate": 0.0, "turn1_success_rate": 0.0, "recovery_rate": 0.0, "mean_reward": 0.0, "avg_turns": 0.0}
+            succ = sum(1 for i in indices if sims[i].goal_success)
+            t1 = sum(1 for i in indices if sims[i].turn1_success)
+            rec = sum(1 for i in indices if sims[i].goal_success and not sims[i].turn1_success)
+            rews = [sims[i].score_episode()[0] for i in indices]
+            turns = [sims[i].turns_used for i in indices]
+            return {
+                "n": n,
+                "goal_success_rate": round(succ / n, 4),
+                "turn1_success_rate": round(t1 / n, 4),
+                "recovered_count": rec,
+                "recovery_rate": round(rec / max(1, n - t1), 4),
+                "mean_reward": round(mean(rews), 4),
+                "avg_turns": round(mean(turns), 3),
+            }
+
+        all_idx = list(range(len(rows)))
+        pp_idx = [i for i, r in enumerate(rows) if not r["ground_truth"]["has_reorient"]]
+        reori_idx = [i for i, r in enumerate(rows) if r["ground_truth"]["has_reorient"]]
+        rot_idx = [i for i, r in enumerate(rows) if r["ground_truth"]["has_rotate"]]
+        s26_idx = [i for i, r in enumerate(rows) if int(r["ground_truth"]["expert_steps"]) <= 6]
+        s78_idx = [i for i, r in enumerate(rows) if int(r["ground_truth"]["expert_steps"]) >= 7]
+
+        fail_reasons = Counter(
+            sims[i].last_failure_reason or "unknown" for i in all_idx if not sims[i].goal_success
+        )
+        metrics = {
+            "overall": _slice_stats(all_idx),
+            "pick_place": _slice_stats(pp_idx),
+            "reorient": _slice_stats(reori_idx),
+            "rotate": _slice_stats(rot_idx),
+            "steps_2_6": _slice_stats(s26_idx),
+            "steps_7_8": _slice_stats(s78_idx),
+        }
+        per_seed.append({"seed": seed, "metrics": metrics, "failure_reasons": dict(fail_reasons.most_common(15))})
+        ov = metrics["overall"]
+        print(
+            f"  [seed={seed}] closed_loop={ov['goal_success_rate']*100:.2f}% (turn1={ov['turn1_success_rate']*100:.2f}%, "
+            f"recovered={ov['recovered_count']}/{ov['n']-int(round(ov['turn1_success_rate']*ov['n']))}) | "
+            f"pp={metrics['pick_place']['goal_success_rate']*100:.2f}% | "
+            f"reori={metrics['reorient']['goal_success_rate']*100:.2f}% | "
+            f"rot={metrics['rotate']['goal_success_rate']*100:.2f}% | "
+            f"7_8={metrics['steps_7_8']['goal_success_rate']*100:.2f}% | "
+            f"avg_turns={ov['avg_turns']:.2f} | rew={ov['mean_reward']:.4f}",
+            flush=True,
+        )
+
+    report = {
+        "model": resolved_model,
+        "dataset": dataset,
+        "split": split,
+        "max_turns": max_turns,
+        "num_samples": len(rows),
+        "seeds": seed_list,
+        "temperature": temperature,
+        "mean_goal_success_rate": round(mean(s["metrics"]["overall"]["goal_success_rate"] for s in per_seed), 4),
+        "mean_turn1_success_rate": round(mean(s["metrics"]["overall"]["turn1_success_rate"] for s in per_seed), 4),
+        "mean_rotate_success_rate": round(mean(s["metrics"]["rotate"]["goal_success_rate"] for s in per_seed), 4),
+        "mean_reward": round(mean(s["metrics"]["overall"]["mean_reward"] for s in per_seed), 4),
+        "per_seed": per_seed,
+    }
+    out_path = Path(f"/mnt/halo/evals/{tag}_mt{max_turns}_{split}.json")
+    out_path.write_text(json.dumps(report, indent=2))
+    volume.commit()
+    print(
+        f"[Modal MultiTurn Eval] Saved {out_path} | closed_loop={report['mean_goal_success_rate']*100:.2f}% "
+        f"(turn1={report['mean_turn1_success_rate']*100:.2f}%, rotate={report['mean_rotate_success_rate']*100:.2f}%)",
+        flush=True,
+    )
+    return report
+
+
+@app.function(
+    image=vllm_image,
+    gpu=GPU_SPEC,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3 * 3600,
+)
+def rollout_multiturn(
+    model: str = "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a70",
+    dataset: str = "/mnt/halo/rollouts/grpo_train_r4_focused.jsonl",
+    split: str = "train",
+    out_name: str = "multiturn_e2b_r1_contrast.jsonl",
+    num_generations: int = 8,
+    max_recovery_branches_per_prompt: int = 2,
+    temperature: float = 1.0,
+    max_tokens: int = 1024,
+    max_samples: int = 0,
+    clearance: float = 0.005,
+    seed: int = 300,
+) -> dict[str, Any]:
+    """Generate branched multi-turn closed-loop RLVR contrast groups (Turn-1 + Turn-2 recovery + Turn-3 recovery).
+
+    Every output row has pure assistant-token completions sharing an identical prefix (either Turn 1 or a real
+    simulator-feedback Turn-2/Turn-3 recovery prefix), filtered strictly to success-vs-failure contrast groups!
+    """
+    import copy
+    import sys
+    from statistics import mean
+
+    from datasets import load_dataset
+    from vllm import LLM, SamplingParams
+
+    _ensure_volume_dirs()
+    volume.reload()
+    sys.path.insert(0, "/workspace/toyblocks/src")
+    from sim_env import ToyBlocksSim
+
+    resolved_model = _resolve_latest_checkpoint(model)
+    if dataset.endswith(".jsonl") and Path(dataset).exists():
+        rows = [json.loads(line) for line in Path(dataset).read_text().splitlines() if line.strip()]
+    else:
+        repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
+        rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
+    if max_samples > 0:
+        rows = rows[:max_samples]
+
+    print(
+        f"[Modal MultiTurn Rollout] Generating Turn-1 + Turn-2/3 branched recovery rollouts (n={num_generations}) "
+        f"for {len(rows)} prompts with {resolved_model} on {GPU_SPEC} ...",
+        flush=True,
+    )
+    llm = LLM(model=resolved_model, dtype="bfloat16", max_model_len=4096, trust_remote_code=True)
+    tokenizer = llm.get_tokenizer()
+
+    # --- TURN 1 ---
+    t1_prompts_text = [
+        tokenizer.apply_chat_template(r["prompt"], tokenize=False, add_generation_prompt=True)
+        for r in rows
+    ]
+    t1_outputs = llm.generate(
+        t1_prompts_text, SamplingParams(n=num_generations, temperature=temperature, max_tokens=max_tokens, seed=seed)
+    )
+
+    contrast_groups: list[dict[str, Any]] = []
+    t2_branches: list[tuple[list[dict[str, str]], ToyBlocksSim]] = []
+    t1_kept = 0
+    t1_succ_total = 0
+    t1_total = 0
+
+    for row, req_out in zip(rows, t1_outputs, strict=True):
+        gt = row["ground_truth"]
+        comps_msg = []
+        rewards = []
+        failed_branches_for_row: list[tuple[list[dict[str, str]], ToyBlocksSim]] = []
+        for cand in req_out.outputs:
+            text = cand.text
+            sim = ToyBlocksSim(gt, max_turns=4, clearance=clearance)
+            res = sim.step(text)
+            rew, _ = sim.score_episode()
+            comps_msg.append([{"role": "assistant", "content": text}])
+            rewards.append(float(rew))
+            t1_total += 1
+            if res.goal_success:
+                t1_succ_total += 1
+            elif not res.done and len(failed_branches_for_row) < max_recovery_branches_per_prompt:
+                conv = [dict(m) for m in row["prompt"]]
+                conv.append({"role": "assistant", "content": text})
+                conv.append({"role": "user", "content": res.observation})
+                failed_branches_for_row.append((conv, sim))
+
+        t2_branches.extend(failed_branches_for_row)
+        # Keep Turn-1 pure contrast group (at least 1 full success >= 0.85 and at least 1 failure < 0.80)
+        if max(rewards) >= 0.85 and min(rewards) < 0.80:
+            contrast_groups.append({"prompt": row["prompt"], "completions": comps_msg, "rewards": rewards})
+            t1_kept += 1
+
+    print(
+        f"  [Turn 1] success={t1_succ_total/max(1,t1_total)*100:.2f}% | kept_t1_contrast={t1_kept} | "
+        f"queued_t2_recovery_states={len(t2_branches)}",
+        flush=True,
+    )
+
+    # --- TURN 2 BRANCHED RECOVERY ---
+    t2_kept = 0
+    t2_succ_total = 0
+    t2_total = 0
+    t3_branches: list[tuple[list[dict[str, str]], ToyBlocksSim]] = []
+
+    if t2_branches:
+        t2_texts = [
+            tokenizer.apply_chat_template(conv, tokenize=False, add_generation_prompt=True)
+            for conv, _ in t2_branches
+        ]
+        t2_outputs = llm.generate(
+            t2_texts, SamplingParams(n=num_generations, temperature=temperature, max_tokens=max_tokens, seed=seed + 1000)
+        )
+        for (conv, base_sim), req_out in zip(t2_branches, t2_outputs, strict=True):
+            comps_msg = []
+            rewards = []
+            added_t3 = False
+            for cand in req_out.outputs:
+                text = cand.text
+                sim = copy.deepcopy(base_sim)
+                res = sim.step(text)
+                rew, _ = sim.score_episode()
+                comps_msg.append([{"role": "assistant", "content": text}])
+                rewards.append(float(rew))
+                t2_total += 1
+                if res.goal_success:
+                    t2_succ_total += 1
+                elif not res.done and not added_t3 and len(t3_branches) < 3000:
+                    c3 = [dict(m) for m in conv]
+                    c3.append({"role": "assistant", "content": text})
+                    c3.append({"role": "user", "content": res.observation})
+                    t3_branches.append((c3, sim))
+                    added_t3 = True
+            if max(rewards) >= 0.85 and min(rewards) < 0.80:
+                contrast_groups.append({"prompt": conv, "completions": comps_msg, "rewards": rewards})
+                t2_kept += 1
+
+    print(
+        f"  [Turn 2 Recovery] success={t2_succ_total/max(1,t2_total)*100:.2f}% | kept_t2_contrast={t2_kept} | "
+        f"queued_t3_recovery_states={len(t3_branches)}",
+        flush=True,
+    )
+
+    # --- TURN 3 BRANCHED RECOVERY ---
+    t3_kept = 0
+    t3_succ_total = 0
+    t3_total = 0
+    if t3_branches:
+        t3_texts = [
+            tokenizer.apply_chat_template(conv, tokenize=False, add_generation_prompt=True)
+            for conv, _ in t3_branches
+        ]
+        t3_outputs = llm.generate(
+            t3_texts, SamplingParams(n=num_generations, temperature=temperature, max_tokens=max_tokens, seed=seed + 2000)
+        )
+        for (conv, base_sim), req_out in zip(t3_branches, t3_outputs, strict=True):
+            comps_msg = []
+            rewards = []
+            for cand in req_out.outputs:
+                text = cand.text
+                sim = copy.deepcopy(base_sim)
+                res = sim.step(text)
+                rew, _ = sim.score_episode()
+                comps_msg.append([{"role": "assistant", "content": text}])
+                rewards.append(float(rew))
+                t3_total += 1
+                if res.goal_success:
+                    t3_succ_total += 1
+            if max(rewards) >= 0.85 and min(rewards) < 0.80:
+                contrast_groups.append({"prompt": conv, "completions": comps_msg, "rewards": rewards})
+                t3_kept += 1
+
+    out_path = Path(f"/mnt/halo/rollouts/{out_name}")
+    with open(out_path, "w") as f:
+        for grp in contrast_groups:
+            f.write(json.dumps(grp) + "\n")
+    volume.commit()
+
+    summary = {
+        "model": resolved_model,
+        "out_path": str(out_path),
+        "total_prompts": len(rows),
+        "t1_success_rate": round(t1_succ_total / max(1, t1_total), 4),
+        "t1_kept_contrast": t1_kept,
+        "t2_branches": len(t2_branches),
+        "t2_success_rate": round(t2_succ_total / max(1, t2_total), 4),
+        "t2_kept_contrast": t2_kept,
+        "t3_branches": len(t3_branches),
+        "t3_success_rate": round(t3_succ_total / max(1, t3_total), 4),
+        "t3_kept_contrast": t3_kept,
+        "total_contrast_groups": len(contrast_groups),
+        "mean_reward_all_kept": round(
+            mean(r for g in contrast_groups for r in g["rewards"]), 4
+        ) if contrast_groups else 0.0,
+    }
+    print("[Modal MultiTurn Rollout] Summary:", json.dumps(summary, indent=2), flush=True)
     return summary
 
 
