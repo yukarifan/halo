@@ -62,6 +62,7 @@ COMMON_ENV = {
     "TMPDIR": "/mnt/halo/tmp",
     "HALO_DATA_ROOT": "/mnt/halo",
     "HALO_IN_CONTAINER": "1",
+    "WANDB_PROJECT": "halo-toyblocks",
 }
 
 
@@ -118,16 +119,21 @@ def _resolve_latest_checkpoint(path_str: str) -> str:
     image=halo_image,
     gpu=GPU_SPEC,
     volumes={"/mnt/halo": volume},
-    secrets=[modal.Secret.from_name("huggingface-secret")],
+    secrets=[
+        modal.Secret.from_name("huggingface-secret"),
+        modal.Secret.from_name("wandb-secret"),
+    ],
     timeout=4 * 3600,
 )
 def train_sft(
-    config: str = "toyblocks/configs/sft-gemma4-e4b-toyblocks.yaml",
-    output_name: str = "gemma-4-e4b-toyblocks-sft",
+    config: str = "toyblocks/configs/sft-gemma4-e2b-toyblocks.yaml",
+    output_name: str = "gemma-4-e2b-toyblocks-sft",
     hub_model_id: str = "",
     max_steps: int = -1,
     num_train_epochs: float = 3.0,
     learning_rate: float = 0.0,
+    report_to: str = "wandb",
+    run_name: str = "",
 ) -> dict[str, Any]:
     _ensure_volume_dirs()
     os.chdir("/workspace")
@@ -139,7 +145,8 @@ def train_sft(
         config,
         f"--output_dir={out_dir}",
         f"--num_train_epochs={num_train_epochs}",
-        "--report_to=none",
+        f"--report_to={report_to}",
+        f"--run_name={run_name or output_name}",
     ]
     if max_steps > 0:
         cmd.append(f"--max_steps={max_steps}")
@@ -184,8 +191,11 @@ def eval_model(
     from eval_toyblocks import score_predictions
 
     resolved_model = _resolve_latest_checkpoint(model)
-    repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
-    rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
+    if dataset.endswith(".jsonl") and Path(dataset).exists():
+        rows = [json.loads(line) for line in Path(dataset).read_text().splitlines() if line.strip()]
+    else:
+        repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
+        rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
     if max_samples > 0:
         rows = rows[:max_samples]
 
@@ -210,6 +220,7 @@ def eval_model(
             f"  [seed={seed}] goal_success={ov['goal_success_rate']*100:.2f}% | "
             f"pick_place={scored['metrics']['pick_place']['goal_success_rate']*100:.2f}% | "
             f"reorient={scored['metrics']['reorient']['goal_success_rate']*100:.2f}% | "
+            f"rotate={scored['metrics']['rotate']['goal_success_rate']*100:.2f}% | "
             f"steps_7_8={scored['metrics']['steps_7_8']['goal_success_rate']*100:.2f}% | "
             f"format={ov['format_valid_rate']*100:.2f}% | reward={ov['mean_reward']:.4f}",
             flush=True,
@@ -266,8 +277,11 @@ def rollout_and_score(
     from verifier import verify_response
 
     resolved_model = _resolve_latest_checkpoint(model)
-    repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
-    rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
+    if dataset.endswith(".jsonl") and Path(dataset).exists():
+        rows = [json.loads(line) for line in Path(dataset).read_text().splitlines() if line.strip()]
+    else:
+        repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
+        rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
     if max_samples > 0:
         rows = rows[:max_samples]
 
@@ -342,19 +356,222 @@ def rollout_and_score(
 
 @app.function(
     image=halo_image,
+    volumes={"/mnt/halo": volume},
+    timeout=30 * 60,
+)
+def filter_rollouts(
+    in_name: str = "round1_e2b_offline_grpo.jsonl",
+    out_name: str = "round1_e2b_offline_grpo_contrast.jsonl",
+    min_best_reward: float = 0.90,
+    max_worst_reward: float = 0.85,
+    min_spread: float = 0.25,
+) -> dict[str, Any]:
+    """CPU-only: inspect rollout reward distribution and filter to true success-vs-failure contrast groups."""
+    _ensure_volume_dirs()
+    volume.reload()
+    in_path = Path(f"/mnt/halo/rollouts/{in_name}")
+    out_path = Path(f"/mnt/halo/rollouts/{out_name}")
+
+    total = 0
+    kept = 0
+    all_success_neartie = 0
+    all_fail = 0
+    low_spread = 0
+    total_completions = 0
+    kept_successes = 0
+    kept_failures = 0
+
+    with open(in_path) as fin, open(out_path, "w") as fout:
+        for line in fin:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            rewards = [float(r) for r in row["rewards"]]
+            total += 1
+            rmax, rmin = max(rewards), min(rewards)
+            if rmin >= min_best_reward:
+                all_success_neartie += 1
+                continue
+            if rmax < min_best_reward:
+                all_fail += 1
+                continue
+            if rmax > max_worst_reward and rmin <= max_worst_reward and (rmax - rmin) >= min_spread:
+                fout.write(line)
+                kept += 1
+                total_completions += len(rewards)
+                kept_successes += sum(1 for r in rewards if r >= min_best_reward)
+                kept_failures += sum(1 for r in rewards if r < min_best_reward)
+            else:
+                low_spread += 1
+
+    volume.commit()
+    summary = {
+        "in_path": str(in_path),
+        "out_path": str(out_path),
+        "input_groups": total,
+        "kept_contrast_groups": kept,
+        "dropped_all_success_neartie": all_success_neartie,
+        "dropped_all_fail": all_fail,
+        "dropped_low_spread": low_spread,
+        "kept_completions": total_completions,
+        "kept_success_rate": round(kept_successes / max(1, total_completions), 4),
+        "kept_failure_rate": round(kept_failures / max(1, total_completions), 4),
+    }
+    print("[Modal Filter Rollouts]", json.dumps(summary, indent=2), flush=True)
+    return summary
+
+
+@app.function(
+    image=halo_image,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=30 * 60,
+)
+def push_checkpoint(
+    checkpoint_path: str,
+    hub_model_id: str,
+    private: bool = True,
+) -> dict[str, Any]:
+    """CPU-only: upload a verified checkpoint directory from Modal Volume to HuggingFace Hub."""
+    from huggingface_hub import HfApi
+
+    volume.reload()
+    resolved = _resolve_latest_checkpoint(checkpoint_path)
+    api = HfApi()
+    api.create_repo(repo_id=hub_model_id, private=private, exist_ok=True)
+    api.upload_folder(
+        folder_path=resolved,
+        repo_id=hub_model_id,
+        ignore_patterns=["reference_logps.pt", "optimizer.pt", "scheduler.pt", "rng_state*.pth", "_reference_cache/**"],
+    )
+    print(f"[Modal Push] Uploaded {resolved} -> https://huggingface.co/{hub_model_id} (private={private})", flush=True)
+    return {"status": "ok", "resolved": resolved, "hub_model_id": hub_model_id, "private": private}
+
+
+@app.function(
+    image=vllm_image,
     gpu=GPU_SPEC,
     volumes={"/mnt/halo": volume},
     secrets=[modal.Secret.from_name("huggingface-secret")],
-    timeout=4 * 3600,
+    timeout=2 * 3600,
+)
+def eval_sweep(
+    run_dir: str,
+    dataset: str = "akse/llm4toyblocks:grpo",
+    split: str = "validation",
+    tag_prefix: str = "sweep",
+    seed: int = 42,
+    temperature: float = 0.2,
+    max_tokens: int = 1024,
+    clearance: float = 0.005,
+) -> dict[str, Any]:
+    """Evaluate all checkpoint-* subdirs (and root if config.json exists) on validation with 1 seed in one container."""
+    import gc
+    import sys
+
+    import torch
+    from datasets import load_dataset
+    from vllm import LLM, SamplingParams
+
+    _ensure_volume_dirs()
+    volume.reload()
+    sys.path.insert(0, "/workspace/toyblocks/src")
+    from eval_toyblocks import score_predictions
+
+    root = Path(run_dir)
+    candidates: list[tuple[str, str]] = []
+    for d in sorted(
+        [x for x in root.glob("checkpoint-*") if x.is_dir() and (x / "config.json").exists()],
+        key=lambda d: int(d.name.split("-")[-1]) if d.name.split("-")[-1].isdigit() else -1,
+    ):
+        candidates.append((d.name, str(d)))
+    if (root / "config.json").exists():
+        candidates.append(("final", str(root)))
+
+    if not candidates:
+        raise ValueError(f"No checkpoints with config.json found under {run_dir}")
+
+    repo_id, cfg_name = dataset.rsplit(":", 1) if ":" in dataset else (dataset, "grpo")
+    rows = [dict(r) for r in load_dataset(repo_id, cfg_name, split=split)]
+    params = SamplingParams(temperature=temperature, max_tokens=max_tokens, seed=seed)
+
+    results = []
+    for label, ckpt_path in candidates:
+        print(f"\n[Modal Sweep] Evaluating {label} ({ckpt_path}) on {split} ({len(rows)} rows, seed={seed}) ...", flush=True)
+        llm = LLM(model=ckpt_path, dtype="bfloat16", max_model_len=2048, trust_remote_code=True, enforce_eager=True)
+        tokenizer = llm.get_tokenizer()
+        formatted_prompts = [
+            tokenizer.apply_chat_template(r["prompt"], tokenize=False, add_generation_prompt=True)
+            for r in rows
+        ]
+        outputs = llm.generate(formatted_prompts, params)
+        completions = [o.outputs[0].text for o in outputs]
+        scored = score_predictions(rows, completions, clearance=clearance)
+        ov = scored["metrics"]["overall"]
+        entry = {
+            "label": label,
+            "checkpoint": ckpt_path,
+            "goal_success_rate": ov["goal_success_rate"],
+            "format_valid_rate": ov["format_valid_rate"],
+            "mean_reward": ov["mean_reward"],
+            "pick_place": scored["metrics"]["pick_place"]["goal_success_rate"],
+            "reorient": scored["metrics"]["reorient"]["goal_success_rate"],
+            "rotate": scored["metrics"]["rotate"]["goal_success_rate"],
+            "steps_2_6": scored["metrics"]["steps_2_6"]["goal_success_rate"],
+            "steps_7_8": scored["metrics"]["steps_7_8"]["goal_success_rate"],
+            "failure_reasons": scored["failure_reasons"],
+        }
+        results.append(entry)
+        print(
+            f"  [{label}] goal={entry['goal_success_rate']*100:.2f}% | fmt={entry['format_valid_rate']*100:.2f}% | "
+            f"pp={entry['pick_place']*100:.2f}% | reori={entry['reorient']*100:.2f}% | "
+            f"rot={entry['rotate']*100:.2f}% | 7_8={entry['steps_7_8']*100:.2f}% | rew={entry['mean_reward']:.4f}",
+            flush=True,
+        )
+        del llm
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    best = max(results, key=lambda x: (x["goal_success_rate"], x["mean_reward"]))
+    summary = {"run_dir": run_dir, "split": split, "seed": seed, "best": best, "results": results}
+    out_path = Path(f"/mnt/halo/evals/{tag_prefix}_{split}_sweep.json")
+    out_path.write_text(json.dumps(summary, indent=2))
+    volume.commit()
+    print(
+        f"\n[Modal Sweep] BEST: {best['label']} -> goal={best['goal_success_rate']*100:.2f}%, "
+        f"fmt={best['format_valid_rate']*100:.2f}%, reward={best['mean_reward']:.4f}",
+        flush=True,
+    )
+    return summary
+
+
+@app.function(
+    image=halo_image,
+    gpu=GPU_SPEC,
+    volumes={"/mnt/halo": volume},
+    secrets=[
+        modal.Secret.from_name("huggingface-secret"),
+        modal.Secret.from_name("wandb-secret"),
+    ],
+    timeout=6 * 3600,
 )
 def train_offline_grpo(
-    sft_path: str = "/mnt/halo/checkpoints/gemma-4-e4b-toyblocks-sft",
-    rollout_file: str = "/mnt/halo/rollouts/round1_offline_grpo.jsonl",
-    output_name: str = "gemma-4-e4b-toyblocks-grpo",
+    config: str = "toyblocks/configs/offline-grpo-gemma4-e2b-toyblocks.yaml",
+    sft_path: str = "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-sft",
+    rollout_file: str = "/mnt/halo/rollouts/round1_e2b_offline_grpo_contrast.jsonl",
+    output_name: str = "gemma-4-e2b-toyblocks-grpo-r2",
     hub_model_id: str = "",
-    learning_rate: float = 5.0e-06,
+    learning_rate: float = 0.0,
+    kl_beta: float = -1.0,
     num_train_epochs: float = 1.0,
     max_steps: int = -1,
+    save_steps: int = 0,
+    batch_size: int = 0,
+    grad_accum: int = 0,
+    loss_type: str = "",
+    advantage_method: str = "",
+    report_to: str = "wandb",
+    run_name: str = "",
 ) -> dict[str, Any]:
     import yaml
 
@@ -365,22 +582,36 @@ def train_offline_grpo(
     resolved_sft = _resolve_latest_checkpoint(sft_path)
     out_dir = f"/mnt/halo/checkpoints/{output_name}"
 
-    base_cfg = yaml.safe_load(
-        Path("/workspace/toyblocks/configs/offline-grpo-gemma4-e4b-toyblocks.yaml").read_text()
-    )
+    base_cfg = yaml.safe_load(Path(f"/workspace/{config}").read_text())
     base_cfg["model_name_or_path"] = resolved_sft
     base_cfg["dataset"] = [rollout_file]
     base_cfg["output_dir"] = out_dir
-    base_cfg["learning_rate"] = learning_rate
     base_cfg["num_train_epochs"] = num_train_epochs
+    base_cfg["report_to"] = report_to
+    base_cfg["run_name"] = run_name or output_name
+    if learning_rate > 0:
+        base_cfg["learning_rate"] = learning_rate
+    if kl_beta >= 0:
+        base_cfg["kl_beta"] = kl_beta
     if max_steps > 0:
         base_cfg["max_steps"] = max_steps
+    if save_steps > 0:
+        base_cfg["save_steps"] = save_steps
+    if batch_size > 0:
+        base_cfg["per_device_train_batch_size"] = batch_size
+        base_cfg["per_device_eval_batch_size"] = batch_size
+    if grad_accum > 0:
+        base_cfg["gradient_accumulation_steps"] = grad_accum
+    if loss_type:
+        base_cfg["loss_type"] = loss_type
+    if advantage_method:
+        base_cfg["advantage_method"] = advantage_method
     if hub_model_id:
         base_cfg["push_to_hub"] = True
         base_cfg["hub_model_id"] = hub_model_id
         base_cfg["hub_private_repo"] = True
 
-    runtime_cfg = Path("/mnt/halo/tmp/runtime_offline_grpo.yaml")
+    runtime_cfg = Path(f"/mnt/halo/tmp/runtime_{output_name}.yaml")
     runtime_cfg.write_text(yaml.safe_dump(base_cfg, sort_keys=False))
 
     cmd = ["python", "scripts/training/grpo/offline.py", str(runtime_cfg)]

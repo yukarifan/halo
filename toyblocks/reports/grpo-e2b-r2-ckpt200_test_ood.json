@@ -1,0 +1,187 @@
+{
+  "model": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-200",
+  "dataset": "akse/llm4toyblocks:grpo",
+  "split": "test_ood",
+  "num_samples": 426,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "temperature": 0.2,
+  "mean_goal_success_rate": 0.8983,
+  "mean_reward": 0.9212,
+  "per_seed": [
+    {
+      "seed": 42,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.9131,
+          "format_valid_rate": 0.9906,
+          "all_steps_valid_rate": 0.9648,
+          "mean_reward": 0.9305
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 1.0,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 1.0,
+          "mean_reward": 0.9983
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.8204,
+          "format_valid_rate": 0.9806,
+          "all_steps_valid_rate": 0.9272,
+          "mean_reward": 0.8581
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.6122,
+          "format_valid_rate": 0.9796,
+          "all_steps_valid_rate": 0.8571,
+          "mean_reward": 0.7036
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9448,
+          "format_valid_rate": 0.9939,
+          "all_steps_valid_rate": 0.9877,
+          "mean_reward": 0.9565
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.81,
+          "format_valid_rate": 0.98,
+          "all_steps_valid_rate": 0.89,
+          "mean_reward": 0.8458
+        }
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 22,
+        "precondition_block_not_clear": 6,
+        "precondition_target_not_clear": 2,
+        "step_6_invalid_flip_direction": 1,
+        "step_1_invalid_flip_direction": 1,
+        "precondition_flip_not_on_table": 1,
+        "json_decode_error": 1,
+        "precondition_rotate_not_on_table": 1,
+        "collision": 1,
+        "step_0_invalid_flip_direction": 1
+      }
+    },
+    {
+      "seed": 43,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.8991,
+          "format_valid_rate": 0.993,
+          "all_steps_valid_rate": 0.9601,
+          "mean_reward": 0.9197
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.9864,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.9864,
+          "mean_reward": 0.9856
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.8058,
+          "format_valid_rate": 0.9854,
+          "all_steps_valid_rate": 0.932,
+          "mean_reward": 0.8494
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.5918,
+          "format_valid_rate": 0.9592,
+          "all_steps_valid_rate": 0.8776,
+          "mean_reward": 0.6862
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9325,
+          "format_valid_rate": 0.9969,
+          "all_steps_valid_rate": 0.9724,
+          "mean_reward": 0.9452
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.79,
+          "format_valid_rate": 0.98,
+          "all_steps_valid_rate": 0.92,
+          "mean_reward": 0.8366
+        }
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 26,
+        "precondition_block_not_clear": 6,
+        "collision": 3,
+        "precondition_target_not_clear": 3,
+        "precondition_flip_not_on_table": 2,
+        "step_5_invalid_flip_direction": 1,
+        "json_decode_error": 1,
+        "step_0_invalid_flip_direction": 1
+      }
+    },
+    {
+      "seed": 44,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.8826,
+          "format_valid_rate": 0.9977,
+          "all_steps_valid_rate": 0.9765,
+          "mean_reward": 0.9135
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.9727,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.9955,
+          "mean_reward": 0.9792
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.7864,
+          "format_valid_rate": 0.9951,
+          "all_steps_valid_rate": 0.9563,
+          "mean_reward": 0.8432
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.5918,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 1.0,
+          "mean_reward": 0.7193
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9264,
+          "format_valid_rate": 0.9969,
+          "all_steps_valid_rate": 0.9847,
+          "mean_reward": 0.9435
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.74,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.95,
+          "mean_reward": 0.8157
+        }
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 40,
+        "precondition_block_not_clear": 4,
+        "collision": 3,
+        "precondition_flip_not_on_table": 1,
+        "step_0_invalid_flip_direction": 1,
+        "precondition_target_not_clear": 1
+      }
+    }
+  ]
+}

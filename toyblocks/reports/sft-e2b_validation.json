@@ -1,0 +1,180 @@
+{
+  "model": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-sft",
+  "dataset": "akse/llm4toyblocks:grpo",
+  "split": "validation",
+  "num_samples": 426,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "temperature": 0.2,
+  "mean_goal_success_rate": 0.8709,
+  "mean_reward": 0.9038,
+  "per_seed": [
+    {
+      "seed": 42,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.8709,
+          "format_valid_rate": 0.9953,
+          "all_steps_valid_rate": 0.9789,
+          "mean_reward": 0.9045
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.9818,
+          "format_valid_rate": 0.9909,
+          "all_steps_valid_rate": 0.9818,
+          "mean_reward": 0.9819
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.7524,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.9757,
+          "mean_reward": 0.8218
+        },
+        "rotate": {
+          "n": 58,
+          "goal_success_rate": 0.5,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.9655,
+          "mean_reward": 0.6406
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9294,
+          "format_valid_rate": 0.9939,
+          "all_steps_valid_rate": 0.9847,
+          "mean_reward": 0.9453
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.68,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.96,
+          "mean_reward": 0.7713
+        }
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 46,
+        "collision": 3,
+        "step_1_unknown_skill": 2,
+        "precondition_block_not_clear": 2,
+        "precondition_flip_not_on_table": 1,
+        "precondition_target_not_clear": 1
+      }
+    },
+    {
+      "seed": 43,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.8779,
+          "format_valid_rate": 0.9859,
+          "all_steps_valid_rate": 0.9718,
+          "mean_reward": 0.908
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.9773,
+          "format_valid_rate": 0.9773,
+          "all_steps_valid_rate": 0.9773,
+          "mean_reward": 0.9761
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.7718,
+          "format_valid_rate": 0.9951,
+          "all_steps_valid_rate": 0.966,
+          "mean_reward": 0.8352
+        },
+        "rotate": {
+          "n": 58,
+          "goal_success_rate": 0.4655,
+          "format_valid_rate": 0.9828,
+          "all_steps_valid_rate": 0.9483,
+          "mean_reward": 0.6208
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9202,
+          "format_valid_rate": 0.9847,
+          "all_steps_valid_rate": 0.9785,
+          "mean_reward": 0.9379
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.74,
+          "format_valid_rate": 0.99,
+          "all_steps_valid_rate": 0.95,
+          "mean_reward": 0.8106
+        }
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 40,
+        "step_1_unknown_skill": 5,
+        "precondition_block_not_clear": 5,
+        "precondition_target_not_clear": 1,
+        "missing_think_block": 1
+      }
+    },
+    {
+      "seed": 44,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.8638,
+          "format_valid_rate": 0.9977,
+          "all_steps_valid_rate": 0.9648,
+          "mean_reward": 0.8989
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.9818,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.9818,
+          "mean_reward": 0.9835
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.7379,
+          "format_valid_rate": 0.9951,
+          "all_steps_valid_rate": 0.9466,
+          "mean_reward": 0.8086
+        },
+        "rotate": {
+          "n": 58,
+          "goal_success_rate": 0.431,
+          "format_valid_rate": 0.9828,
+          "all_steps_valid_rate": 0.9483,
+          "mean_reward": 0.5962
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9141,
+          "format_valid_rate": 1.0,
+          "all_steps_valid_rate": 0.9755,
+          "mean_reward": 0.9346
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.7,
+          "format_valid_rate": 0.99,
+          "all_steps_valid_rate": 0.93,
+          "mean_reward": 0.7827
+        }
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 43,
+        "precondition_block_not_clear": 5,
+        "collision": 5,
+        "precondition_target_not_clear": 2,
+        "precondition_flip_not_on_table": 2,
+        "step_6_invalid_on_block": 1
+      }
+    }
+  ]
+}

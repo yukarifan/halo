@@ -1,0 +1,141 @@
+{
+  "run_dir": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2",
+  "split": "validation",
+  "seed": 42,
+  "best": {
+    "label": "checkpoint-200",
+    "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-200",
+    "goal_success_rate": 0.9178,
+    "format_valid_rate": 0.9977,
+    "mean_reward": 0.9383,
+    "pick_place": 0.9955,
+    "reorient": 0.835,
+    "rotate": 0.5517,
+    "steps_2_6": 0.9509,
+    "steps_7_8": 0.81,
+    "failure_reasons": {
+      "goal_not_satisfied": 28,
+      "precondition_target_not_clear": 3,
+      "precondition_flip_not_on_table": 2,
+      "step_1_invalid_flip_direction": 1,
+      "collision": 1
+    }
+  },
+  "results": [
+    {
+      "label": "checkpoint-50",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-50",
+      "goal_success_rate": 0.9061,
+      "format_valid_rate": 1.0,
+      "mean_reward": 0.931,
+      "pick_place": 0.9955,
+      "reorient": 0.8107,
+      "rotate": 0.5517,
+      "steps_2_6": 0.9509,
+      "steps_7_8": 0.76,
+      "failure_reasons": {
+        "goal_not_satisfied": 33,
+        "precondition_flip_not_on_table": 3,
+        "collision": 2,
+        "precondition_block_not_clear": 2
+      }
+    },
+    {
+      "label": "checkpoint-100",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-100",
+      "goal_success_rate": 0.8897,
+      "format_valid_rate": 0.9977,
+      "mean_reward": 0.9192,
+      "pick_place": 0.9955,
+      "reorient": 0.7767,
+      "rotate": 0.4828,
+      "steps_2_6": 0.9387,
+      "steps_7_8": 0.73,
+      "failure_reasons": {
+        "goal_not_satisfied": 38,
+        "precondition_flip_not_on_table": 4,
+        "precondition_block_not_clear": 2,
+        "precondition_target_not_clear": 1,
+        "collision": 1,
+        "step_2_invalid_flip_direction": 1
+      }
+    },
+    {
+      "label": "checkpoint-150",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-150",
+      "goal_success_rate": 0.9014,
+      "format_valid_rate": 0.9953,
+      "mean_reward": 0.9268,
+      "pick_place": 1.0,
+      "reorient": 0.7961,
+      "rotate": 0.4483,
+      "steps_2_6": 0.9479,
+      "steps_7_8": 0.75,
+      "failure_reasons": {
+        "goal_not_satisfied": 35,
+        "precondition_flip_not_on_table": 3,
+        "precondition_target_not_clear": 1,
+        "step_1_invalid_rotate_direction": 1,
+        "step_8_invalid_flip_direction": 1,
+        "collision": 1
+      }
+    },
+    {
+      "label": "checkpoint-200",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-200",
+      "goal_success_rate": 0.9178,
+      "format_valid_rate": 0.9977,
+      "mean_reward": 0.9383,
+      "pick_place": 0.9955,
+      "reorient": 0.835,
+      "rotate": 0.5517,
+      "steps_2_6": 0.9509,
+      "steps_7_8": 0.81,
+      "failure_reasons": {
+        "goal_not_satisfied": 28,
+        "precondition_target_not_clear": 3,
+        "precondition_flip_not_on_table": 2,
+        "step_1_invalid_flip_direction": 1,
+        "collision": 1
+      }
+    },
+    {
+      "label": "checkpoint-250",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-250",
+      "goal_success_rate": 0.9131,
+      "format_valid_rate": 0.9977,
+      "mean_reward": 0.9345,
+      "pick_place": 0.9909,
+      "reorient": 0.8301,
+      "rotate": 0.5862,
+      "steps_2_6": 0.9448,
+      "steps_7_8": 0.81,
+      "failure_reasons": {
+        "goal_not_satisfied": 29,
+        "precondition_flip_not_on_table": 3,
+        "precondition_target_not_clear": 2,
+        "precondition_block_not_clear": 1,
+        "step_1_invalid_flip_direction": 1,
+        "collision": 1
+      }
+    },
+    {
+      "label": "checkpoint-253",
+      "checkpoint": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-253",
+      "goal_success_rate": 0.9155,
+      "format_valid_rate": 1.0,
+      "mean_reward": 0.9373,
+      "pick_place": 0.9955,
+      "reorient": 0.8301,
+      "rotate": 0.5345,
+      "steps_2_6": 0.9479,
+      "steps_7_8": 0.81,
+      "failure_reasons": {
+        "goal_not_satisfied": 31,
+        "precondition_flip_not_on_table": 2,
+        "collision": 2,
+        "precondition_target_not_clear": 1
+      }
+    }
+  ]
+}
