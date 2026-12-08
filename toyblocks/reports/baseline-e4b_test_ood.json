@@ -1,0 +1,209 @@
+{
+  "model": "google/gemma-4-E4B-it",
+  "dataset": "akse/llm4toyblocks:grpo",
+  "split": "test_ood",
+  "num_samples": 426,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "temperature": 0.2,
+  "mean_goal_success_rate": 0.1033,
+  "mean_reward": 0.1803,
+  "per_seed": [
+    {
+      "seed": 42,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.1103,
+          "format_valid_rate": 0.6925,
+          "all_steps_valid_rate": 0.2488,
+          "mean_reward": 0.1871
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.2136,
+          "format_valid_rate": 0.6818,
+          "all_steps_valid_rate": 0.2955,
+          "mean_reward": 0.2709
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.7039,
+          "all_steps_valid_rate": 0.199,
+          "mean_reward": 0.0976
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.6735,
+          "all_steps_valid_rate": 0.2449,
+          "mean_reward": 0.0943
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.1442,
+          "format_valid_rate": 0.7117,
+          "all_steps_valid_rate": 0.2791,
+          "mean_reward": 0.2215
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.63,
+          "all_steps_valid_rate": 0.15,
+          "mean_reward": 0.0751
+        }
+      },
+      "failure_reasons": {
+        "missing_think_block": 80,
+        "collision": 71,
+        "precondition_target_not_clear": 60,
+        "goal_not_satisfied": 59,
+        "precondition_block_not_clear": 38,
+        "no_json_array_found": 16,
+        "precondition_rotate_not_on_table": 14,
+        "json_decode_error": 12,
+        "step_0_invalid_on_block": 11,
+        "step_0_unknown_skill": 7,
+        "out_of_bounds": 6,
+        "step_1_unknown_skill": 2,
+        "step_2_unknown_skill": 1,
+        "step_0_invalid_rotate_direction": 1,
+        "step_7_unknown_skill": 1
+      }
+    },
+    {
+      "seed": 43,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.1033,
+          "format_valid_rate": 0.7066,
+          "all_steps_valid_rate": 0.2207,
+          "mean_reward": 0.18
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.2,
+          "format_valid_rate": 0.7091,
+          "all_steps_valid_rate": 0.2636,
+          "mean_reward": 0.2592
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.7039,
+          "all_steps_valid_rate": 0.1748,
+          "mean_reward": 0.0955
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.8163,
+          "all_steps_valid_rate": 0.1633,
+          "mean_reward": 0.1115
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.135,
+          "format_valid_rate": 0.7301,
+          "all_steps_valid_rate": 0.2485,
+          "mean_reward": 0.2135
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.63,
+          "all_steps_valid_rate": 0.13,
+          "mean_reward": 0.071
+        }
+      },
+      "failure_reasons": {
+        "collision": 86,
+        "missing_think_block": 73,
+        "precondition_target_not_clear": 53,
+        "goal_not_satisfied": 51,
+        "precondition_block_not_clear": 40,
+        "precondition_rotate_not_on_table": 20,
+        "json_decode_error": 15,
+        "no_json_array_found": 13,
+        "step_0_invalid_on_block": 10,
+        "step_0_unknown_skill": 8,
+        "out_of_bounds": 7,
+        "step_2_invalid_on_block": 2,
+        "step_1_unknown_skill": 2,
+        "step_3_unknown_skill": 1,
+        "step_5_unknown_skill": 1
+      }
+    },
+    {
+      "seed": 44,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.0962,
+          "format_valid_rate": 0.6878,
+          "all_steps_valid_rate": 0.2277,
+          "mean_reward": 0.1737
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.1864,
+          "format_valid_rate": 0.6818,
+          "all_steps_valid_rate": 0.2455,
+          "mean_reward": 0.2438
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.6942,
+          "all_steps_valid_rate": 0.2087,
+          "mean_reward": 0.0988
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.7755,
+          "all_steps_valid_rate": 0.1429,
+          "mean_reward": 0.1067
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.1258,
+          "format_valid_rate": 0.6994,
+          "all_steps_valid_rate": 0.2607,
+          "mean_reward": 0.2036
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.0,
+          "format_valid_rate": 0.65,
+          "all_steps_valid_rate": 0.12,
+          "mean_reward": 0.076
+        }
+      },
+      "failure_reasons": {
+        "missing_think_block": 80,
+        "collision": 73,
+        "precondition_target_not_clear": 64,
+        "goal_not_satisfied": 59,
+        "precondition_block_not_clear": 29,
+        "precondition_rotate_not_on_table": 19,
+        "step_0_invalid_on_block": 13,
+        "json_decode_error": 13,
+        "no_json_array_found": 11,
+        "out_of_bounds": 8,
+        "step_0_unknown_skill": 5,
+        "step_2_unknown_skill": 5,
+        "step_1_unknown_skill": 3,
+        "step_1_invalid_on_block": 1,
+        "step_5_unknown_skill": 1,
+        "step_2_invalid_rotate_direction": 1
+      }
+    }
+  ]
+}

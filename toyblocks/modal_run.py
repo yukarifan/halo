@@ -135,29 +135,34 @@ def train_sft(
     report_to: str = "wandb",
     run_name: str = "",
 ) -> dict[str, Any]:
+    import yaml
+
     _ensure_volume_dirs()
+    volume.reload()
     os.chdir("/workspace")
     out_dir = f"/mnt/halo/checkpoints/{output_name}"
 
-    cmd = [
-        "python",
-        "scripts/training/sft.py",
-        config,
-        f"--output_dir={out_dir}",
-        f"--num_train_epochs={num_train_epochs}",
-        f"--report_to={report_to}",
-        f"--run_name={run_name or output_name}",
-    ]
+    base_cfg = yaml.safe_load(Path(f"/workspace/{config}").read_text())
+    base_cfg["output_dir"] = out_dir
+    base_cfg["num_train_epochs"] = num_train_epochs
+    base_cfg["report_to"] = report_to
+    base_cfg["run_name"] = run_name or output_name
     if max_steps > 0:
-        cmd.append(f"--max_steps={max_steps}")
+        base_cfg["max_steps"] = max_steps
     if learning_rate > 0:
-        cmd.append(f"--learning_rate={learning_rate}")
+        base_cfg["learning_rate"] = learning_rate
     # Auto-resume cleanly if Modal preempted and restarted the container with existing checkpoints
     if Path(out_dir).exists() and any(Path(out_dir).glob("checkpoint-*")):
-        cmd.append("--resume_from_checkpoint=true")
+        base_cfg["resume_from_checkpoint"] = True
     if hub_model_id:
-        cmd.extend(["--push_to_hub=true", f"--hub_model_id={hub_model_id}", "--hub_private_repo=true"])
+        base_cfg["push_to_hub"] = True
+        base_cfg["hub_model_id"] = hub_model_id
+        base_cfg["hub_private_repo"] = True
 
+    runtime_cfg = Path(f"/mnt/halo/tmp/runtime_sft_{output_name}.yaml")
+    runtime_cfg.write_text(yaml.safe_dump(base_cfg, sort_keys=False))
+
+    cmd = ["python", "scripts/training/sft.py", str(runtime_cfg)]
     print("[Modal SFT] Running:", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True)
     volume.commit()

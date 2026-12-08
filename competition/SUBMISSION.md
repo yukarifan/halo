@@ -1,41 +1,105 @@
 # Submission
 
-<!-- Draft in progress (final_review: false). Keep in step with competition/submission.yaml before final push. -->
+<!-- Draft ready for review (final_review: false). Update writeup/post/public links and set final_review: true before pushing to public fork. -->
 
 ## Track
 
 - Track: `ft-gemma`
-- Model: `google/gemma-4-E4B-it`
+- Model: `google/gemma-4-E2B-it`
 - Category (optimization tracks): N/A
 - Reference row (optimization tracks): N/A
-- Best-use tracks: none (update if partner platforms are used for training/hosting)
+- Best-use tracks: `modal`
 - Team lead: `@yukarifan`
 - Branch of the public fork that holds the final code: `work`
 
 ## What changed and why
 
-We built an end-to-end pure-text tabletop spatial planning dataset and deterministic verifier from `allenai/toyblocks-data` (zero video downloads, 4,936 train / 426 val / 426 held-out-block `test_ood` episodes across 2–8 skill steps covering `stack`, `place_on_table`, `flip`, and `rotate`), reconciled glyph-swapped block names via `block_variable_map`, and distilled verified spatial CoT traces with exact 24-state cube orientation transitions. We integrated the deterministic PDDL + 2D spatial collision + 24-state cube orientation verifier natively into Halo's RLVR reward registry (`halo/rewards/graders/toyblocks.py`, `source: toyblocks`) alongside Gemma 4 SFT/GRPO configs (`toyblocks/configs/`) and a multi-seed evaluator (`toyblocks/src/eval_toyblocks.py`).
+We post-trained `google/gemma-4-E2B-it` with **Halo** on a single **Modal H100** to solve 3D tabletop spatial manipulation planning from [`allenai/toyblocks-data`](https://huggingface.co/datasets/allenai/toyblocks-data) purely in text (`stack`, `place_on_table`, `flip`, and `rotate` across 2–8 skill steps and 24-state cube orientations):
+
+1. **Zero-video pure-text dataset & verifier (`toyblocks/src/`):** Extracted 4,936 train / 426 validation / 426 held-out unseen-block `test_ood` episodes without downloading any `.mp4` videos, reconciled glyph-swapped block names via `block_variable_map`, serialized both `ori=oK` and human-readable face descriptors `(up=..., front=..., align=...)`, distilled 100%-verified CoT traces, and mined an additional 2,232 leakage-free `Hard_Train`/`Medium_Train` `rotate` and `7–8`-step RLVR prompts (`7,168` total RLVR prompts, zero `episode_uid` or val/test `source_problem` overlap).
+2. **Native Halo RLVR reward grader (`halo/rewards/graders/toyblocks.py`, `source: toyblocks`):** Deterministic pure-Python PDDL (`and`/`or`) + 2D workspace bounds/collision + exact 24-state cube `flip`/`rotate` group-algebra simulator with anti-no-op reward shaping (`0.10` format + `0.30` net goal progress + `0.50` goal success + `0.10` step efficiency).
+3. **Single-H100 Iterative Offline GRPO recipe (`toyblocks/configs/offline-grpo-gemma4-e2b-toyblocks.yaml`, `toyblocks/modal_run.py`):** Systematic ablations resolved offline GRPO format/JSON collapse (`r1` → `r2` → `r3` → `r3b`) via:
+   - `64`-row global batch (`batch_size=4 × grad_accum=16 = 8` groups/step) with `use_chunked_grpo_logprobs: true`,
+   - filtering out all-success near-tie groups so valid solutions never receive negative advantages,
+   - `loss_type: grpo` + `advantage_method: z_norm` + `min_log_prob: -3.0` for length-balanced zero-sum updates on shared tokens, and
+   - `kl_beta: 0.10`, `lr: 1.0e-6`, and **`best_completion_emphasis: 1.3`** to give strictly positive net gradient on valid `<think>` and JSON syntax while strongly penalizing spatial/orientation planning errors.
 
 ## Result
 
-- Pending baseline, SFT, and GRPO training runs (will report 3-seed `goal_success_rate` and reward breakdowns on `akse/llm4toyblocks:grpo` `test_ood` before final submission).
+All results are 3-seed means (`seeds=[42, 43, 44]`, `temperature=0.2`, `max_tokens=1024`, vLLM bf16) on the held-out unseen-block `test_ood` split (`426` episodes, `akse/llm4toyblocks:grpo`):
+
+| Stage (`google/gemma-4-E2B-it`) | Overall | Format | Pick & Place | Reorient | **Rotate** | Steps 2–6 | **Steps 7–8** | Mean Reward |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Zero-shot Baseline | 0.94% | 7.36% | 1.82% | 0.00% | 0.00% | 1.23% | 0.00% | 0.0169 |
+| 3-Epoch SFT (`akse/gemma-4-e2b-toyblocks-sft`) | 87.17% | 99.53% | 98.49% | 75.08% | 46.26% | 92.43% | 70.00% | 0.9027 |
+| Offline GRPO r1 (uncalibrated ablation: `batch=8, lr=5e-6, kl=0.02, quantile_norm`) | 26.13% | 27.62% | 12.27% | 40.94% | 27.89% | 24.54% | 31.33% | 0.2654 |
+| Offline GRPO r2 (`batch=64, lr=1.5e-6, kl=0.08, z_norm+grpo, contrast-filtered`) | 89.83% | 99.38% | 98.64% | 80.42% | 59.86% | 93.46% | 78.00% | 0.9212 |
+| **Iterative Offline GRPO r3b (`+2,232` hard RLVR prompts, `kl=0.10, lr=1e-6, emphasis=1.3`)** | **92.88%** | **99.30%** | **98.94%** | **86.41%** | **66.67%** | **95.50%** | **84.33%** | **0.9421** |
+
+- **Total improvement over base model:** `+91.94` percentage points (`0.94%` → `92.88%`, seeds `92.72% / 94.37% / 91.55%`).
+- **Pure RLVR gain over SFT:** `+5.71` pts overall, `+11.33` pts on `reorient`, **`+20.41` pts on `rotate`**, and **`+14.33` pts on `7–8`-step plans** with zero format degradation (`99.30%` format valid).
+- Final checkpoint: `akse/gemma-4-e2b-toyblocks-grpo` (currently private; will be made public before cutoff).
 
 ## How to reproduce
 
+All training, rollout scoring, and evaluation runs executed on a **single H100** via Modal (`toyblocks/modal_run.py`) or standard single-GPU Halo CLI:
+
 ```bash
-python scripts/training/sft.py toyblocks/configs/sft-gemma4-e4b-toyblocks.yaml
+# 1. Stage 1 — 3-epoch SFT on distilled verified CoT traces
+modal run toyblocks/modal_run.py::train_sft \
+  --config toyblocks/configs/sft-gemma4-e2b-toyblocks.yaml \
+  --output-name gemma-4-e2b-toyblocks-sft
+
+# 2. Stage 2 — Round 2 Offline GRPO (8x vLLM rollouts -> contrast filter -> KL-anchored Offline GRPO)
+modal run toyblocks/modal_run.py::rollout_and_score \
+  --model /mnt/halo/checkpoints/gemma-4-e2b-toyblocks-sft \
+  --out-name round1_e2b_offline_grpo.jsonl --num-generations 8
+modal run toyblocks/modal_run.py::filter_rollouts \
+  --in-name round1_e2b_offline_grpo.jsonl \
+  --out-name round1_e2b_offline_grpo_contrast.jsonl
+modal run toyblocks/modal_run.py::train_offline_grpo \
+  --config toyblocks/configs/offline-grpo-gemma4-e2b-toyblocks.yaml \
+  --sft-path /mnt/halo/checkpoints/gemma-4-e2b-toyblocks-sft \
+  --rollout-file /mnt/halo/rollouts/round1_e2b_offline_grpo_contrast.jsonl \
+  --output-name gemma-4-e2b-toyblocks-grpo-r2 --learning-rate 1.5e-6 --kl-beta 0.08
+
+# 3. Stage 3 — Round 3b Iterative Offline GRPO on hard-mined RLVR prompts (7,168 prompts)
+modal run toyblocks/modal_run.py::rollout_and_score \
+  --model /mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-200 \
+  --dataset /mnt/halo/rollouts/grpo_train_plus_hard.jsonl \
+  --out-name round3_e2b_hard_offline_grpo.jsonl --num-generations 8 --seed 100
+modal run toyblocks/modal_run.py::filter_rollouts \
+  --in-name round3_e2b_hard_offline_grpo.jsonl \
+  --out-name round3_e2b_hard_offline_grpo_contrast.jsonl
+modal run toyblocks/modal_run.py::train_offline_grpo \
+  --config toyblocks/configs/offline-grpo-gemma4-e2b-toyblocks.yaml \
+  --sft-path /mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r2/checkpoint-200 \
+  --rollout-file /mnt/halo/rollouts/round3_e2b_hard_offline_grpo_contrast.jsonl \
+  --output-name gemma-4-e2b-toyblocks-grpo-r3b --learning-rate 1.0e-6 \
+  --kl-beta 0.10 --best-completion-emphasis 1.3 --max-steps 250 --save-steps 50
+
+# 4. Standalone 3-seed evaluation on held-out unseen blocks (test_ood)
+python toyblocks/src/eval_toyblocks.py \
+  --model akse/gemma-4-e2b-toyblocks-grpo \
+  --dataset akse/llm4toyblocks:grpo --split test_ood --seeds 42 43 44
 ```
 
-*(Update with final SFT + Online GRPO + evaluation commands and GPU hardware/runtime once training finishes.)*
+## Platforms used
+
+- **Modal (`modal` partner track):** All GPU training, vLLM rollout generation, validation checkpoint sweeps, and 3-seed `test_ood` evaluations ran on a **single H100** via `toyblocks/modal_run.py` using Halo's prebuilt ECR images (`hopper-1.3.0` and `vllm-0.32.0-1.3.0`) and Modal Volume v2 (`halo-runs`) for shared checkpoint/rollout persistence across training and vLLM inference containers.
+- **Weights & Biases:** Tracked SFT and Offline GRPO loss, KL divergence, and log-probability diagnostics across all iterations.
+- **HuggingFace Hub:** Hosts the processed pure-text dataset (`akse/llm4toyblocks`) and trained checkpoints (`akse/gemma-4-e2b-toyblocks-sft`, `akse/gemma-4-e2b-toyblocks-grpo`).
 
 ## What it builds on
 
 - [`allenai/toyblocks-data`](https://huggingface.co/datasets/allenai/toyblocks-data) (LeRobot v3 tabletop manipulation demonstrations and PDDL task definitions)
+- [`google/gemma-4-E2B-it`](https://huggingface.co/google/gemma-4-E2B-it)
 
 ## Limits
 
 - Pure-text symbolic/3D-coordinate planning without raw RGB/depth perception; assumes accurate block state estimation upstream.
 - Filtered to `2 <= num_skill_steps <= 8` where expert demonstrations are mathematically consistent under deterministic symbolic execution (longer 10+ step episodes in raw simulation largely reflect physics slip retries).
+- `rotate` episodes remain the hardest category (`66.67%` on unseen blocks, up from `46.26%` SFT) and would likely benefit further from scaling to `google/gemma-4-E4B-it` or additional iterative RLVR rounds.
 
 ## Acknowledgment
 
