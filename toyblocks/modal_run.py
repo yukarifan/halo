@@ -699,7 +699,7 @@ def eval_multiturn(
         f"[Modal MultiTurn Eval] Loading {resolved_model} on {GPU_SPEC} for {len(rows)} eps ({split}, max_turns={max_turns}) ...",
         flush=True,
     )
-    llm = LLM(model=resolved_model, dtype="bfloat16", max_model_len=4096, trust_remote_code=True)
+    llm = LLM(model=resolved_model, dtype="bfloat16", max_model_len=8192, trust_remote_code=True)
     tokenizer = llm.get_tokenizer()
 
     seed_list = [int(s.strip()) for s in seeds.split(",") if s.strip()]
@@ -712,13 +712,21 @@ def eval_multiturn(
             active_idx = [i for i, s in enumerate(sims) if not s.done]
             if not active_idx:
                 break
-            prompts_text = [
-                tokenizer.apply_chat_template(convs[i], tokenize=False, add_generation_prompt=True)
-                for i in active_idx
-            ]
+            prompts_text = []
+            valid_active = []
+            for i in active_idx:
+                pt = tokenizer.apply_chat_template(convs[i], tokenize=False, add_generation_prompt=True)
+                if len(tokenizer.encode(pt)) <= 8192 - 256:
+                    prompts_text.append(pt)
+                    valid_active.append(i)
+                else:
+                    sims[i].done = True
+                    sims[i].last_failure_reason = "context_overflow"
+            if not valid_active:
+                break
             params = SamplingParams(temperature=temperature, max_tokens=max_tokens, seed=seed + turn * 1000)
             outputs = llm.generate(prompts_text, params)
-            for i, out in zip(active_idx, outputs, strict=True):
+            for i, out in zip(valid_active, outputs, strict=True):
                 reply = out.outputs[0].text
                 convs[i].append({"role": "assistant", "content": reply})
                 res = sims[i].step(reply)
@@ -851,7 +859,7 @@ def rollout_multiturn(
         f"for {len(rows)} prompts with {resolved_model} on {GPU_SPEC} ...",
         flush=True,
     )
-    llm = LLM(model=resolved_model, dtype="bfloat16", max_model_len=4096, trust_remote_code=True)
+    llm = LLM(model=resolved_model, dtype="bfloat16", max_model_len=8192, trust_remote_code=True)
     tokenizer = llm.get_tokenizer()
 
     # --- TURN 1 ---
@@ -909,14 +917,17 @@ def rollout_multiturn(
     t3_branches: list[tuple[list[dict[str, str]], ToyBlocksSim]] = []
 
     if t2_branches:
-        t2_texts = [
-            tokenizer.apply_chat_template(conv, tokenize=False, add_generation_prompt=True)
-            for conv, _ in t2_branches
-        ]
+        t2_valid = []
+        t2_texts = []
+        for conv, base_sim in t2_branches:
+            pt = tokenizer.apply_chat_template(conv, tokenize=False, add_generation_prompt=True)
+            if len(tokenizer.encode(pt)) <= 8192 - 256:
+                t2_valid.append((conv, base_sim))
+                t2_texts.append(pt)
         t2_outputs = llm.generate(
             t2_texts, SamplingParams(n=num_generations, temperature=temperature, max_tokens=max_tokens, seed=seed + 1000)
-        )
-        for (conv, base_sim), req_out in zip(t2_branches, t2_outputs, strict=True):
+        ) if t2_texts else []
+        for (conv, base_sim), req_out in zip(t2_valid, t2_outputs, strict=True):
             comps_msg = []
             rewards = []
             added_t3 = False
@@ -930,7 +941,7 @@ def rollout_multiturn(
                 t2_total += 1
                 if res.goal_success:
                     t2_succ_total += 1
-                elif not res.done and not added_t3 and len(t3_branches) < 3000:
+                elif not res.done and not added_t3 and len(t3_branches) < 1500:
                     c3 = [dict(m) for m in conv]
                     c3.append({"role": "assistant", "content": text})
                     c3.append({"role": "user", "content": res.observation})
@@ -951,14 +962,17 @@ def rollout_multiturn(
     t3_succ_total = 0
     t3_total = 0
     if t3_branches:
-        t3_texts = [
-            tokenizer.apply_chat_template(conv, tokenize=False, add_generation_prompt=True)
-            for conv, _ in t3_branches
-        ]
+        t3_valid = []
+        t3_texts = []
+        for conv, base_sim in t3_branches:
+            pt = tokenizer.apply_chat_template(conv, tokenize=False, add_generation_prompt=True)
+            if len(tokenizer.encode(pt)) <= 8192 - 256:
+                t3_valid.append((conv, base_sim))
+                t3_texts.append(pt)
         t3_outputs = llm.generate(
             t3_texts, SamplingParams(n=num_generations, temperature=temperature, max_tokens=max_tokens, seed=seed + 2000)
-        )
-        for (conv, base_sim), req_out in zip(t3_branches, t3_outputs, strict=True):
+        ) if t3_texts else []
+        for (conv, base_sim), req_out in zip(t3_valid, t3_outputs, strict=True):
             comps_msg = []
             rewards = []
             for cand in req_out.outputs:

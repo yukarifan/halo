@@ -36,11 +36,14 @@ All results are 3-seed means (`seeds=[42, 43, 44]`, `temperature=0.2`, `max_toke
 | Offline GRPO r2 (`batch=64, lr=1.5e-6, kl=0.08, z_norm+grpo, contrast-filtered`) | 89.83% | 99.38% | 98.64% | 80.42% | 59.86% | 93.46% | 78.00% | 0.9212 |
 | Iterative Offline GRPO r3b (`+2,232` hard RLVR prompts, `kl=0.10, lr=1e-6, emphasis=1.3`) | 92.88% | 99.30% | 98.94% | 86.41% | 66.67% | 95.50% | 84.33% | 0.9421 |
 | Iterative GRPO r4 + WARM `α=0.40` (`+2,200` more `rotate` prompts, `3,983` total `rotate`) | 93.19% | 99.53% | 99.24% | 86.73% | 65.31% | 96.01% | 84.00% | 0.9452 |
-| **Iterative GRPO r4 + WARM `α=0.70` (`0.30·r3b_200 + 0.70·r4_120`, `akse/gemma-4-e2b-toyblocks-grpo`)** | **93.50%** | **97.42%** | **99.39%** | **87.21%** | **72.79%** | **97.14%** | **81.67%** | **0.9432** |
+| Iterative GRPO r4 + WARM `α=0.70` (`0.30·r3b_200 + 0.70·r4_120`, single-turn) | 93.50% | 97.42% | 99.39% | 87.21% | 72.79% | 97.14% | 81.67% | 0.9432 |
+| Multi-Turn Closed-Loop GRPO r1 (`ckpt-300`, single-turn eval, `akse/gemma-4-e2b-toyblocks-grpo`) | 93.43% | 96.32% | 99.40% | 87.05% | 70.07% | 97.24% | 81.00% | 0.9409 |
+| Zero-shot Closed-Loop (`r4-warm-a70` in `ToyBlocksEnv`, `max_turns=4`) | 94.21% | — | 99.85% | 88.19% | 75.51% | 97.75% | 82.67% | 0.9435 |
+| **Multi-Turn Closed-Loop GRPO r1 (`ckpt-300` in `ToyBlocksEnv`, `max_turns=4`, avg 1.15 turns)** | **95.38%** | — | **99.70%** | **90.78%** | **76.87%** | **97.55%** | **88.33%** | **0.9545** |
 
-- **Total improvement over base model:** `+92.56` percentage points (`0.94%` → `93.50%`, seeds `93.66% / 94.13% / 92.72%`).
-- **Pure RLVR gain over SFT:** `+6.33` pts overall, `+12.13` pts on `reorient`, **`+26.53` pts on `rotate`** (`46.26%` → `72.79%`, hitting `75.51%` on seeds 42 & 43), and `+4.71` pts on `2–6`-step plans (`97.14%`), with `pick_place` at `99.39%`.
-- **Why WARM weight interpolation worked:** Round 4 (`5,017` pure contrast groups with `3,983` `rotate` prompts) halved remaining spatial errors (`goal_not_satisfied` fell from `17` → `8` on `validation`, `96.5%` conditional spatial accuracy), while linear interpolation (`toyblocks/src/merge_warm.py`) between `r3b/checkpoint-200` and `r4/checkpoint-120` moved smoothly along the KL–reward Pareto frontier, beating both endpoints on `validation` (`94.84%` vs `94.13%` and `91.31%`) and held-out `test_ood` (`93.50%` vs `92.88%`).
+- **Total improvement over base model:** `+92.49` pts single-turn (`0.94%` → `93.43%`) and **`+94.44` pts closed-loop (`0.94%` → `95.38%`, seeds `94.84% / 95.54% / 95.77%`)**!
+- **Pure RLVR + Closed-Loop gain over SFT:** `+8.21` pts overall (`87.17%` → `95.38%`), **`+15.70` pts on `reorient` (`90.78%`)**, **`+30.61` pts on `rotate` (`76.87%`)**, and **`+18.33` pts on `7–8`-step plans (`88.33%`)**, with `goal_not_satisfied` dropping to **`0, 0, 2` out of `426` unseen-block episodes**!
+- **Closed-loop Halo environment (`halo/environments/toyblocks.py`, `environment_type: toyblocks`):** Stateful pure-Python tabletop simulator (`toyblocks/src/sim_env.py`) trained on Modal **`RTX-PRO-6000` (96 GB Blackwell)** via branched multi-turn recovery rollouts (`6,548` pure contrast groups including `1,729` Turn-2/Turn-3 self-correction groups from real Turn-1 failures) and `OfflineGRPOTrainer` (`max_prompt_length=2560`).
 - Final checkpoint: `akse/gemma-4-e2b-toyblocks-grpo` (currently private; will be made public before cutoff).
 
 ## How to reproduce

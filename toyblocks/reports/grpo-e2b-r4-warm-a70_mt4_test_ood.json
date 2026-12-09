@@ -1,0 +1,246 @@
+{
+  "model": "/mnt/halo/checkpoints/gemma-4-e2b-toyblocks-grpo-r4-warm-a70",
+  "dataset": "akse/llm4toyblocks:grpo",
+  "split": "test_ood",
+  "max_turns": 4,
+  "num_samples": 426,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "temperature": 0.2,
+  "mean_goal_success_rate": 0.9421,
+  "mean_turn1_success_rate": 0.9249,
+  "mean_rotate_success_rate": 0.7551,
+  "mean_reward": 0.9435,
+  "per_seed": [
+    {
+      "seed": 42,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.9484,
+          "turn1_success_rate": 0.9343,
+          "recovered_count": 6,
+          "recovery_rate": 0.2143,
+          "mean_reward": 0.9494,
+          "avg_turns": 1.178
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 1.0,
+          "turn1_success_rate": 1.0,
+          "recovered_count": 0,
+          "recovery_rate": 0.0,
+          "mean_reward": 0.9972,
+          "avg_turns": 1
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.8932,
+          "turn1_success_rate": 0.8641,
+          "recovered_count": 6,
+          "recovery_rate": 0.2143,
+          "mean_reward": 0.8984,
+          "avg_turns": 1.369
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.7551,
+          "turn1_success_rate": 0.7143,
+          "recovered_count": 2,
+          "recovery_rate": 0.1429,
+          "mean_reward": 0.7762,
+          "avg_turns": 1.776
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9816,
+          "turn1_success_rate": 0.9785,
+          "recovered_count": 1,
+          "recovery_rate": 0.1429,
+          "mean_reward": 0.979,
+          "avg_turns": 1.064
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.84,
+          "turn1_success_rate": 0.79,
+          "recovered_count": 5,
+          "recovery_rate": 0.2381,
+          "mean_reward": 0.853,
+          "avg_turns": 1.55
+        }
+      },
+      "failure_reasons": {
+        "missing_think_block": 6,
+        "step_1_collision:block_i->[0.579, -0.077]_with_block_r(dist=0.053<0.054)": 1,
+        "step_2_precondition_target_not_clear:block_t(blocked_by=block_b)": 1,
+        "step_3_invalid_flip_direction:'ccw'": 1,
+        "step_0_precondition_block_not_clear:block_o(blocked_by=block_i)": 1,
+        "step_0_precondition_block_not_clear:block_i(blocked_by=block_purple)": 1,
+        "step_0_precondition_block_not_clear:block_o(blocked_by=block_yellow)": 1,
+        "step_1_precondition_rotate_not_on_table:block_2(on=block_r)": 1,
+        "json_decode_error": 1,
+        "goal_not_satisfied": 1,
+        "step_2_precondition_block_not_clear:block_t(blocked_by=block_yellow)": 1,
+        "step_1_precondition_block_not_clear:block_t(blocked_by=block_gray)": 1,
+        "step_2_invalid_block:'block_r_final'": 1,
+        "step_3_invalid_block:'block_4_final'": 1,
+        "step_2_invalid_block:'block_2_stack_area'": 1
+      }
+    },
+    {
+      "seed": 43,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.9366,
+          "turn1_success_rate": 0.9178,
+          "recovered_count": 8,
+          "recovery_rate": 0.2286,
+          "mean_reward": 0.9379,
+          "avg_turns": 1.221
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 1.0,
+          "turn1_success_rate": 1.0,
+          "recovered_count": 0,
+          "recovery_rate": 0.0,
+          "mean_reward": 0.9988,
+          "avg_turns": 1
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.8689,
+          "turn1_success_rate": 0.8301,
+          "recovered_count": 8,
+          "recovery_rate": 0.2286,
+          "mean_reward": 0.8729,
+          "avg_turns": 1.456
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.7551,
+          "turn1_success_rate": 0.6939,
+          "recovered_count": 3,
+          "recovery_rate": 0.2,
+          "mean_reward": 0.7675,
+          "avg_turns": 1.857
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9785,
+          "turn1_success_rate": 0.9755,
+          "recovered_count": 1,
+          "recovery_rate": 0.125,
+          "mean_reward": 0.9773,
+          "avg_turns": 1.067
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.8,
+          "turn1_success_rate": 0.73,
+          "recovered_count": 7,
+          "recovery_rate": 0.2593,
+          "mean_reward": 0.8096,
+          "avg_turns": 1.72
+        }
+      },
+      "failure_reasons": {
+        "missing_think_block": 7,
+        "json_decode_error": 4,
+        "goal_not_satisfied": 1,
+        "step_4_precondition_target_not_clear:block_gray(blocked_by=block_t)": 1,
+        "step_2_precondition_block_not_clear:block_t(blocked_by=block_i)": 1,
+        "step_3_invalid_flip_direction:'ccw'": 1,
+        "step_2_invalid_block:'block_b_clear'": 1,
+        "step_0_precondition_block_not_clear:block_o(blocked_by=block_a)": 1,
+        "step_2_invalid_flip_direction:'ccw'": 1,
+        "step_5_invalid_block:'o4'": 1,
+        "step_0_precondition_flip_not_on_table:block_a(on=block_t)": 1,
+        "step_4_invalid_block:'block_2'": 1,
+        "step_1_precondition_block_not_clear:block_t(blocked_by=block_gray)": 1,
+        "step_0_precondition_block_not_clear:block_r(blocked_by=block_t)": 1,
+        "step_3_invalid_block:'block_3'": 1
+      }
+    },
+    {
+      "seed": 44,
+      "metrics": {
+        "overall": {
+          "n": 426,
+          "goal_success_rate": 0.9413,
+          "turn1_success_rate": 0.9225,
+          "recovered_count": 8,
+          "recovery_rate": 0.2424,
+          "mean_reward": 0.9431,
+          "avg_turns": 1.204
+        },
+        "pick_place": {
+          "n": 220,
+          "goal_success_rate": 0.9955,
+          "turn1_success_rate": 0.9864,
+          "recovered_count": 2,
+          "recovery_rate": 0.6667,
+          "mean_reward": 0.993,
+          "avg_turns": 1.036
+        },
+        "reorient": {
+          "n": 206,
+          "goal_success_rate": 0.8835,
+          "turn1_success_rate": 0.8544,
+          "recovered_count": 6,
+          "recovery_rate": 0.2,
+          "mean_reward": 0.8898,
+          "avg_turns": 1.383
+        },
+        "rotate": {
+          "n": 49,
+          "goal_success_rate": 0.7551,
+          "turn1_success_rate": 0.7143,
+          "recovered_count": 2,
+          "recovery_rate": 0.1429,
+          "mean_reward": 0.78,
+          "avg_turns": 1.776
+        },
+        "steps_2_6": {
+          "n": 326,
+          "goal_success_rate": 0.9724,
+          "turn1_success_rate": 0.9632,
+          "recovered_count": 3,
+          "recovery_rate": 0.25,
+          "mean_reward": 0.9709,
+          "avg_turns": 1.101
+        },
+        "steps_7_8": {
+          "n": 100,
+          "goal_success_rate": 0.84,
+          "turn1_success_rate": 0.79,
+          "recovered_count": 5,
+          "recovery_rate": 0.2381,
+          "mean_reward": 0.8524,
+          "avg_turns": 1.54
+        }
+      },
+      "failure_reasons": {
+        "missing_think_block": 7,
+        "goal_not_satisfied": 4,
+        "json_decode_error": 2,
+        "step_0_precondition_block_not_clear:block_i(blocked_by=block_b)": 2,
+        "step_1_precondition_target_not_clear:block_a(blocked_by=block_pink)": 1,
+        "step_3_invalid_block:'block_15'": 1,
+        "step_3_invalid_block:'block_3'": 1,
+        "max_total_actions_exceeded:24": 1,
+        "step_0_precondition_block_not_clear:block_4(blocked_by=block_r)": 1,
+        "step_5_invalid_on_block:'block_yellow_base'": 1,
+        "step_0_precondition_block_not_clear:block_o(blocked_by=block_a)": 1,
+        "step_5_invalid_block:'block_10'": 1,
+        "step_0_precondition_block_not_clear:block_purple(blocked_by=block_i)": 1,
+        "step_0_precondition_block_not_clear:block_i(blocked_by=block_4)": 1
+      }
+    }
+  ]
+}
