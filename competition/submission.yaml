@@ -64,6 +64,8 @@ result:
     - {label: "Isaac Lab real-physics Franka arm vs SFT (30 shared scenes)", baseline: 73.3, value: 80.0}
     - {label: "Isaac Lab real-physics Hard_Test_1k vs SFT (10 scenes)", baseline: 50.0, value: 70.0}
     - {label: "OOD horizon generalization 9+ steps vs SFT (154 random eps)", baseline: 31.8, value: 49.4}
+    - {label: "1-shot Turn-1 vs gemini-4-hydrogen-xhigh (60 matched eps)", baseline: 63.3, value: 93.3}
+    - {label: "4-turn closed-loop vs gemini-4-hydrogen-xhigh (60 matched eps)", baseline: 98.3, value: 95.0}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -101,7 +103,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories:
   - "https://huggingface.co/datasets/akse/llm4toyblocks/resolve/main/trajectories.tar.gz"
 builds_on:
@@ -126,7 +128,7 @@ artifacts:
   - "toyblocks/reports/local_rtx3090_long9plus_104eps.json"
 agents:
   - {name: "Antigravity", model: "Gemini Pro"}
-notes: "Draft ready for final sign-off (final_review: false). Remaining before cutoff: publish HuggingFace Space writeup, post on X, attach sanitized trajectories, make HF repos public, flip final_review: true, and push to public fork."
+notes: "Submitted for track ft-gemma (google/gemma-4-E2B-it) and modal partner track. Public HF Space writeup, models, dataset, and sanitized trajectories are all live and verified HTTP 200."
 limitations: "Pure-text symbolic/3D-coordinate planning without raw RGB/depth perception; assumes accurate upstream block state estimation. Training was capped at 2-8 skill steps (OOD 9+ step horizon generalization reaches 49.4% closed-loop vs 31.8% SFT). In Isaac Lab real-physics rollouts, 80% of failed trials on Medium/Hard scenes are low-level PhysX flip bounces."
 extra:
   model: "google/gemma-4-E2B-it"
