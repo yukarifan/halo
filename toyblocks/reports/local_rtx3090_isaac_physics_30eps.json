@@ -1,0 +1,283 @@
+{
+  "benchmark": "30 stratified unseen test_ood scenes (10 Easy + 10 Medium + 10 Hard, 2 trials/scene = 60 Franka DROID + cuRobo rollouts each, shared initial spawns)",
+  "base_gemma4_e2b": {
+    "model": "/mnt/ssd/data/checkpoints/gemma-4-e2b-base",
+    "eval_json": "/mnt/ssd/data/toyblocks_videos/eval_full_3090_base_mt4.json",
+    "per_subset": 10,
+    "trials_per_episode": 2,
+    "elapsed_s": 51.1,
+    "summary": {
+      "overall": {
+        "episodes": 30,
+        "symbolic_plan_success_rate": 0.0333,
+        "physics_episode_any_success_rate": 0.0333,
+        "physics_trial_success_rate": 0.0333,
+        "physics_trials_passed": 2,
+        "physics_trials_total": 60
+      },
+      "pnp": {
+        "episodes": 12,
+        "symbolic_plan_success_rate": 0.0833,
+        "physics_episode_any_success_rate": 0.0833,
+        "physics_trial_success_rate": 0.0833,
+        "physics_trials_passed": 2,
+        "physics_trials_total": 24
+      },
+      "reorient": {
+        "episodes": 18,
+        "symbolic_plan_success_rate": 0.0,
+        "physics_episode_any_success_rate": 0.0,
+        "physics_trial_success_rate": 0.0,
+        "physics_trials_passed": 0,
+        "physics_trials_total": 36
+      },
+      "rotate": {
+        "episodes": 4,
+        "symbolic_plan_success_rate": 0.0,
+        "physics_episode_any_success_rate": 0.0,
+        "physics_trial_success_rate": 0.0,
+        "physics_trials_passed": 0,
+        "physics_trials_total": 8
+      },
+      "steps_2_6": {
+        "episodes": 20,
+        "symbolic_plan_success_rate": 0.05,
+        "physics_episode_any_success_rate": 0.05,
+        "physics_trial_success_rate": 0.05,
+        "physics_trials_passed": 2,
+        "physics_trials_total": 40
+      },
+      "steps_7_8": {
+        "episodes": 10,
+        "symbolic_plan_success_rate": 0.0,
+        "physics_episode_any_success_rate": 0.0,
+        "physics_trial_success_rate": 0.0,
+        "physics_trials_passed": 0,
+        "physics_trials_total": 20
+      },
+      "by_subset": {
+        "Easy/Test/Easy_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 0.1,
+          "physics_episode_any_success_rate": 0.1,
+          "physics_trial_success_rate": 0.1,
+          "physics_trials_passed": 2,
+          "physics_trials_total": 20
+        },
+        "Hard/Test/Hard_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 0.0,
+          "physics_episode_any_success_rate": 0.0,
+          "physics_trial_success_rate": 0.0,
+          "physics_trials_passed": 0,
+          "physics_trials_total": 20
+        },
+        "Medium/Test/Medium_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 0.0,
+          "physics_episode_any_success_rate": 0.0,
+          "physics_trial_success_rate": 0.0,
+          "physics_trials_passed": 0,
+          "physics_trials_total": 20
+        }
+      },
+      "failure_reasons": {
+        "symbolic_plan_failed:goal_not_satisfied": 22,
+        "symbolic_plan_failed:no_json_array_found": 6,
+        "symbolic_plan_failed:step_0_invalid_block:'<block_i>'": 6,
+        "symbolic_plan_failed:step_0_invalid_block:'<B>'": 4,
+        "symbolic_plan_failed:step_0_precondition_flip_not_on_table:block_t(on=block_pink)": 2,
+        "symbolic_plan_failed:step_0_invalid_block:'<A>'": 2,
+        "symbolic_plan_failed:step_0_precondition_flip_not_on_table:block_pink(on=block_a)": 2,
+        "symbolic_plan_failed:step_0_invalid_block:'<block_2>'": 2,
+        "symbolic_plan_failed:step_0_precondition_block_not_clear:block_pink(blocked_by=block_yellow)": 2,
+        "symbolic_plan_failed:step_0_invalid_block:'<I>'": 2,
+        "symbolic_plan_failed:step_0_precondition_rotate_not_on_table:block_t(on=block_pink)": 2,
+        "symbolic_plan_failed:step_0_invalid_block:'<block_o>'": 2,
+        "symbolic_plan_failed:step_0_precondition_block_not_clear:block_b(blocked_by=block_4)": 2,
+        "symbolic_plan_failed:step_0_invalid_block:'<block_a>'": 2
+      }
+    }
+  },
+  "pre_grpo_sft_e2b": {
+    "model": "/mnt/ssd/data/checkpoints/gemma-4-e2b-toyblocks-sft",
+    "eval_json": "/mnt/ssd/data/toyblocks_videos/eval_full_3090_sft_mt4.json",
+    "per_subset": 10,
+    "trials_per_episode": 2,
+    "elapsed_s": 2267.8,
+    "summary": {
+      "overall": {
+        "episodes": 30,
+        "symbolic_plan_success_rate": 0.9,
+        "physics_episode_any_success_rate": 0.7333,
+        "physics_trial_success_rate": 0.6667,
+        "physics_trials_passed": 40,
+        "physics_trials_total": 60
+      },
+      "pnp": {
+        "episodes": 12,
+        "symbolic_plan_success_rate": 1.0,
+        "physics_episode_any_success_rate": 1.0,
+        "physics_trial_success_rate": 1.0,
+        "physics_trials_passed": 24,
+        "physics_trials_total": 24
+      },
+      "reorient": {
+        "episodes": 18,
+        "symbolic_plan_success_rate": 0.8333,
+        "physics_episode_any_success_rate": 0.5556,
+        "physics_trial_success_rate": 0.4444,
+        "physics_trials_passed": 16,
+        "physics_trials_total": 36
+      },
+      "rotate": {
+        "episodes": 4,
+        "symbolic_plan_success_rate": 0.5,
+        "physics_episode_any_success_rate": 0.5,
+        "physics_trial_success_rate": 0.375,
+        "physics_trials_passed": 3,
+        "physics_trials_total": 8
+      },
+      "steps_2_6": {
+        "episodes": 20,
+        "symbolic_plan_success_rate": 1.0,
+        "physics_episode_any_success_rate": 0.95,
+        "physics_trial_success_rate": 0.875,
+        "physics_trials_passed": 35,
+        "physics_trials_total": 40
+      },
+      "steps_7_8": {
+        "episodes": 10,
+        "symbolic_plan_success_rate": 0.7,
+        "physics_episode_any_success_rate": 0.3,
+        "physics_trial_success_rate": 0.25,
+        "physics_trials_passed": 5,
+        "physics_trials_total": 20
+      },
+      "by_subset": {
+        "Easy/Test/Easy_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 1.0,
+          "physics_episode_any_success_rate": 1.0,
+          "physics_trial_success_rate": 1.0,
+          "physics_trials_passed": 20,
+          "physics_trials_total": 20
+        },
+        "Hard/Test/Hard_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 0.7,
+          "physics_episode_any_success_rate": 0.5,
+          "physics_trial_success_rate": 0.45,
+          "physics_trials_passed": 9,
+          "physics_trials_total": 20
+        },
+        "Medium/Test/Medium_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 1.0,
+          "physics_episode_any_success_rate": 0.7,
+          "physics_trial_success_rate": 0.55,
+          "physics_trials_passed": 11,
+          "physics_trials_total": 20
+        }
+      },
+      "failure_reasons": {
+        "flip effect check failed": 12,
+        "symbolic_plan_failed:step_1_precondition_block_not_clear:block_2(blocked_by=block_o)": 2,
+        "symbolic_plan_failed:step_0_precondition_block_not_clear:block_pink(blocked_by=block_o)": 2,
+        "symbolic_plan_failed:step_3_invalid_flip_direction:'ccw'": 2,
+        "place_on effect check failed": 1,
+        "place_table effect check failed": 1
+      }
+    }
+  },
+  "post_grpo_e2b": {
+    "model": "/mnt/ssd/data/checkpoints/gemma-4-e2b-toyblocks-grpo",
+    "eval_json": "/mnt/ssd/data/toyblocks_videos/eval_full_3090_mt4.json",
+    "per_subset": 10,
+    "trials_per_episode": 2,
+    "elapsed_s": 2776.6,
+    "summary": {
+      "overall": {
+        "episodes": 30,
+        "symbolic_plan_success_rate": 0.9333,
+        "physics_episode_any_success_rate": 0.8,
+        "physics_trial_success_rate": 0.6667,
+        "physics_trials_passed": 40,
+        "physics_trials_total": 60
+      },
+      "pnp": {
+        "episodes": 12,
+        "symbolic_plan_success_rate": 1.0,
+        "physics_episode_any_success_rate": 1.0,
+        "physics_trial_success_rate": 1.0,
+        "physics_trials_passed": 24,
+        "physics_trials_total": 24
+      },
+      "reorient": {
+        "episodes": 18,
+        "symbolic_plan_success_rate": 0.8889,
+        "physics_episode_any_success_rate": 0.6667,
+        "physics_trial_success_rate": 0.4444,
+        "physics_trials_passed": 16,
+        "physics_trials_total": 36
+      },
+      "rotate": {
+        "episodes": 4,
+        "symbolic_plan_success_rate": 0.5,
+        "physics_episode_any_success_rate": 0.5,
+        "physics_trial_success_rate": 0.25,
+        "physics_trials_passed": 2,
+        "physics_trials_total": 8
+      },
+      "steps_2_6": {
+        "episodes": 20,
+        "symbolic_plan_success_rate": 0.95,
+        "physics_episode_any_success_rate": 0.95,
+        "physics_trial_success_rate": 0.825,
+        "physics_trials_passed": 33,
+        "physics_trials_total": 40
+      },
+      "steps_7_8": {
+        "episodes": 10,
+        "symbolic_plan_success_rate": 0.9,
+        "physics_episode_any_success_rate": 0.5,
+        "physics_trial_success_rate": 0.35,
+        "physics_trials_passed": 7,
+        "physics_trials_total": 20
+      },
+      "by_subset": {
+        "Easy/Test/Easy_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 1.0,
+          "physics_episode_any_success_rate": 1.0,
+          "physics_trial_success_rate": 1.0,
+          "physics_trials_passed": 20,
+          "physics_trials_total": 20
+        },
+        "Hard/Test/Hard_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 0.8,
+          "physics_episode_any_success_rate": 0.7,
+          "physics_trial_success_rate": 0.5,
+          "physics_trials_passed": 10,
+          "physics_trials_total": 20
+        },
+        "Medium/Test/Medium_Test_1k": {
+          "episodes": 10,
+          "symbolic_plan_success_rate": 1.0,
+          "physics_episode_any_success_rate": 0.7,
+          "physics_trial_success_rate": 0.5,
+          "physics_trials_passed": 10,
+          "physics_trials_total": 20
+        }
+      },
+      "failure_reasons": {
+        "flip effect check failed": 14,
+        "symbolic_plan_failed:step_0_precondition_block_not_clear:block_i(blocked_by=block_purple)": 2,
+        "symbolic_plan_failed:step_0_precondition_block_not_clear:block_o(blocked_by=block_yellow)": 2,
+        "rotate effect check failed": 1,
+        "flip/flip: request not formed": 1
+      }
+    }
+  }
+}

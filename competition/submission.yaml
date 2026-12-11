@@ -24,9 +24,9 @@ track: "ft-gemma"
 partner_tracks:
   - "modal"
 
-title: "Pure-text ToyBlocks 3D tabletop spatial planning with SFT + Iterative Offline GRPO on Gemma 4 E2B"
+title: "Pure-text ToyBlocks 3D tabletop spatial planning with SFT + Iterative & Multi-Turn Offline GRPO on Gemma 4 E2B"
 
-description: "Built a pure-text 3D tabletop spatial planning pipeline and closed-loop simulator (Halo EnvironmentBase `toyblocks` + RLVR grader `source: toyblocks`) from allenai/toyblocks-data (2-8 skill steps, pick/place + 24-state cube flip/rotate, zero video downloads, 4,936 train / 426 val / 426 held-out unseen-block test_ood + 4,432 mined Hard_Train rotate/7-8 step RLVR prompts). Post-trained google/gemma-4-E2B-it on single Modal GPUs (1x H100 and 1x RTX-PRO-6000) via 3-epoch SFT, multi-round contrast-filtered KL-anchored Offline GRPO with WARM interpolation, and multi-turn branched closed-loop Offline GRPO — lifting unseen-block goal success from 0.94% to 93.43% single-turn open-loop (+92.49 pts; +6.26 pts over SFT) and 95.38% closed-loop multi-turn (max_turns=4, avg 1.15 turns; 90.78% reorient, 76.87% rotate [+30.6 pts vs SFT], 88.33% 7-8 step plans)."
+description: "Built a pure-text 3D tabletop spatial planning pipeline, native Halo RLVR grader (`source: toyblocks`), and closed-loop simulator (`environment_type: toyblocks`) from allenai/toyblocks-data (2-8 skill steps, pick/place + 24-state cube flip/rotate, zero video downloads, 4,936 train / 426 val / 426 held-out unseen-block test_ood + 4,432 mined Hard_Train rotate/7-8 step RLVR prompts). Post-trained google/gemma-4-E2B-it on single Modal GPUs (1x H100 and 1x RTX-PRO-6000) via 3-epoch SFT, iterative contrast-filtered KL-anchored Offline GRPO with WARM interpolation, and multi-turn branched closed-loop Offline GRPO — lifting 3-seed unseen-block goal success from 0.94% to 93.43% single-turn open-loop (+6.26 pts vs SFT) and 95.38% closed-loop (max_turns=4, avg 1.15 turns; 76.87% rotate [+30.6 pts vs SFT], 88.33% 7-8 steps). Verified locally on a consumer RTX 3090 (96.48% closed-loop on 426 test_ood eps vs 89.44% SFT and 3.99% Base), on 300 random 8-12 step OOD horizon episodes (strict OOD 9+ steps: 49.4% vs 31.8% SFT and 0.0% Base), and end-to-end on a real simulated Franka DROID robot arm in Isaac Lab + cuRobo across 30 shared unseen scenes (80.0% overall / 70.0% Hard vs 73.3% / 50.0% SFT and 3.3% / 0.0% Base)."
 
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
@@ -35,9 +35,9 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # ------------------------------------------------------------------------------------------------------------
 run:
   command: "python toyblocks/src/eval_toyblocks.py --model akse/gemma-4-e2b-toyblocks-grpo --dataset akse/llm4toyblocks:grpo --split test_ood --seeds 42 43 44"
-  config: "toyblocks/configs/offline-grpo-gemma4-e2b-toyblocks.yaml"
+  config: "toyblocks/configs/offline-grpo-gemma4-e2b-multiturn.yaml"
   gpus: 1
-  hardware: "H100"
+  hardware: "RTX-PRO-6000"
   minutes: 4
 
 # ------------------------------------------------------------------------------------------------------------
@@ -47,23 +47,23 @@ result:
   metric: "goal_success_rate"
   unit: "%"
   baseline: 0.94
-  value: 93.43
+  value: 95.38
   repeats: 3
   seed: 42
-  conditions: "akse/llm4toyblocks:grpo test_ood (426 held-out unseen-block episodes, 2-8 skill steps), vLLM bf16, temperature=0.2, max_tokens=1024, seeds=[42,43,44]; closed-loop max_turns=4 reaches 95.38%"
+  conditions: "akse/llm4toyblocks:grpo test_ood (426 held-out unseen-block episodes, 2-8 skill steps), vLLM bf16, temperature=0.2, max_tokens=1024, seeds=[42,43,44]; 95.38% closed-loop (max_turns=4, avg 1.15 turns) and 93.43% single-turn open-loop; local RTX 3090 reaches 96.48% closed-loop and 80.0% real-physics Isaac Lab Franka arm execution"
   points:
-    - {label: "single-turn overall (426 eps)", baseline: 0.94, value: 93.43}
-    - {label: "closed-loop max_turns=4 overall (426 eps)", baseline: 0.94, value: 95.38}
-    - {label: "closed-loop pick_place (220 eps)", baseline: 1.82, value: 99.70}
-    - {label: "closed-loop reorient (206 eps)", baseline: 0.00, value: 90.78}
-    - {label: "closed-loop rotate (49 eps)", baseline: 0.00, value: 76.87}
-    - {label: "closed-loop steps_2_6 (326 eps)", baseline: 1.23, value: 97.55}
-    - {label: "closed-loop steps_7_8 (100 eps)", baseline: 0.00, value: 88.33}
-    - {label: "single-turn SFT vs base (426 eps)", baseline: 0.94, value: 87.17}
-    - {label: "single-turn GRPO r2 vs SFT (426 eps)", baseline: 87.17, value: 89.83}
-    - {label: "single-turn GRPO r3b vs SFT (426 eps)", baseline: 87.17, value: 92.88}
-    - {label: "single-turn GRPO r4 WARM a70 vs SFT (426 eps)", baseline: 87.17, value: 93.50}
-    - {label: "closed-loop MT-GRPO r1 vs zero-shot closed-loop (426 eps)", baseline: 94.21, value: 95.38}
+    - {label: "Modal 3-seed single-turn overall (426 eps)", baseline: 0.94, value: 93.43}
+    - {label: "Modal 3-seed closed-loop MT4 overall (426 eps)", baseline: 0.94, value: 95.38}
+    - {label: "Modal 3-seed closed-loop pick_place (220 eps)", baseline: 1.82, value: 99.70}
+    - {label: "Modal 3-seed closed-loop reorient (206 eps)", baseline: 0.00, value: 90.78}
+    - {label: "Modal 3-seed closed-loop rotate (49 eps)", baseline: 0.00, value: 76.87}
+    - {label: "Modal 3-seed closed-loop steps_2_6 (326 eps)", baseline: 1.23, value: 97.55}
+    - {label: "Modal 3-seed closed-loop steps_7_8 (100 eps)", baseline: 0.00, value: 88.33}
+    - {label: "Local RTX 3090 closed-loop MT4 vs SFT (426 eps)", baseline: 89.44, value: 96.48}
+    - {label: "Local RTX 3090 closed-loop MT4 vs Base (426 eps)", baseline: 3.99, value: 96.48}
+    - {label: "Isaac Lab real-physics Franka arm vs SFT (30 shared scenes)", baseline: 73.3, value: 80.0}
+    - {label: "Isaac Lab real-physics Hard_Test_1k vs SFT (10 scenes)", baseline: 50.0, value: 70.0}
+    - {label: "OOD horizon generalization 9+ steps vs SFT (154 random eps)", baseline: 31.8, value: 49.4}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -80,14 +80,13 @@ optimization:
 # ------------------------------------------------------------------------------------------------------------
 finetune:
   checkpoint: "https://huggingface.co/akse/gemma-4-e2b-toyblocks-grpo"
-  recipe: "toyblocks/configs/offline-grpo-gemma4-e2b-toyblocks.yaml"
-  command: "python scripts/training/sft.py toyblocks/configs/sft-gemma4-e2b-toyblocks.yaml && python scripts/training/grpo/offline.py toyblocks/configs/offline-grpo-gemma4-e2b-toyblocks.yaml"
+  recipe: "toyblocks/configs/offline-grpo-gemma4-e2b-multiturn.yaml"
+  command: "python scripts/training/sft.py toyblocks/configs/sft-gemma4-e2b-toyblocks.yaml && python scripts/training/grpo/offline.py toyblocks/configs/offline-grpo-gemma4-e2b-multiturn.yaml"
   dataset: "https://huggingface.co/datasets/akse/llm4toyblocks"
   dataset_code: "toyblocks/src/extract_episodes.py"
   generated_with:
     - "Google Antigravity: Gemini Pro"
-    - "OpenAI Codex: gpt-6-astra"
-  eval_command: "python toyblocks/src/eval_toyblocks.py --model <CHECKPOINT> --dataset akse/llm4toyblocks:grpo --split test_ood --seeds 42 43 44"
+  eval_command: "python toyblocks/src/eval_toyblocks.py --model akse/gemma-4-e2b-toyblocks-grpo --dataset akse/llm4toyblocks:grpo --split test_ood --seeds 42 43 44"
   eval_data: "https://huggingface.co/datasets/akse/llm4toyblocks"
   post: ""
 
@@ -96,17 +95,19 @@ finetune:
 # ------------------------------------------------------------------------------------------------------------
 partner:
   used: "Modal (single H100 and single RTX-PRO-6000 96 GB Blackwell GPU containers + Modal Volume v2 `halo-runs` + prebuilt Halo ECR images `hopper-1.3.0`, `blackwell-1.3.0`, and `vllm-0.32.0-1.3.0`, orchestrated via `toyblocks/modal_run.py`) for all SFT training, 8x vLLM open-loop and branched multi-turn closed-loop rollout generation, multi-round Offline GRPO training, validation checkpoint sweeps, WARM interpolation sweeps, and 3-seed held-out `test_ood` evaluations."
-  url: ""
-  video: ""
+  url: "https://huggingface.co/spaces/akse/gemma4-toyblocks-halo"
+  video: "https://huggingface.co/datasets/akse/llm4toyblocks/resolve/main/videos/gemma4_toyblocks_reel.mp4"
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
 final_review: false
-trajectories: []
+trajectories:
+  - "https://huggingface.co/datasets/akse/llm4toyblocks/resolve/main/trajectories.tar.gz"
 builds_on:
   - "https://huggingface.co/datasets/allenai/toyblocks-data"
-writeup: ""
+  - "https://github.com/allenai/ToyBlocks"
+writeup: "https://huggingface.co/spaces/akse/gemma4-toyblocks-halo"
 artifacts:
   - "toyblocks/reports/pipeline_summary.json"
   - "toyblocks/reports/baseline-e2b_test_ood.json"
@@ -114,19 +115,18 @@ artifacts:
   - "toyblocks/reports/grpo-e2b-r1_test_ood.json"
   - "toyblocks/reports/grpo-e2b-r2-ckpt200_test_ood.json"
   - "toyblocks/reports/grpo-e2b-r3b-ckpt200_test_ood.json"
-  - "toyblocks/reports/grpo-e2b-r2_validation_sweep.json"
-  - "toyblocks/reports/grpo-e2b-r3_validation_sweep.json"
-  - "toyblocks/reports/grpo-e2b-r3b_validation_sweep.json"
-  - "toyblocks/reports/grpo-e2b-r4_validation_sweep.json"
-  - "toyblocks/reports/grpo-e2b-r4-warm_validation.json"
   - "toyblocks/reports/grpo-e2b-r4-warm-a40_test_ood.json"
   - "toyblocks/reports/grpo-e2b-r4-warm-a70_test_ood.json"
   - "toyblocks/reports/grpo-e2b-r4-warm-a70_mt4_test_ood.json"
   - "toyblocks/reports/mt-grpo-e2b-r1-ckpt300_test_ood.json"
   - "toyblocks/reports/mt-grpo-e2b-r1-ckpt300_mt4_test_ood.json"
+  - "toyblocks/reports/local_rtx3090_mt4_comparison.json"
+  - "toyblocks/reports/local_rtx3090_isaac_physics_30eps.json"
+  - "toyblocks/reports/local_rtx3090_random300_8plus.json"
+  - "toyblocks/reports/local_rtx3090_long9plus_104eps.json"
 agents:
-  - {name: "Antigravity", model: "Gemini 4 Neon (High) / Gemini Pro"}
-notes: "Draft ready for user review (final_review: false). Before cutoff: make akse/llm4toyblocks and akse/gemma-4-e2b-toyblocks-grpo public on HuggingFace, publish writeup, post on X, attach trajectories if desired, set final_review: true, and push to public fork."
-limitations: "Pure-text symbolic/3D-coordinate planning without raw RGB/depth perception; assumes accurate upstream block state estimation. Filtered to 2-8 skill steps where expert demonstrations are symbolically consistent without physics-slip retries. Single-H100 iterative offline GRPO required careful KL anchoring (kl_beta=0.10, lr=1e-6), row-normalized grpo loss, contrast filtering, and best_completion_emphasis=1.3 to prevent JSON syntax collapse."
+  - {name: "Antigravity", model: "Gemini Pro"}
+notes: "Draft ready for final sign-off (final_review: false). Remaining before cutoff: publish HuggingFace Space writeup, post on X, attach sanitized trajectories, make HF repos public, flip final_review: true, and push to public fork."
+limitations: "Pure-text symbolic/3D-coordinate planning without raw RGB/depth perception; assumes accurate upstream block state estimation. Training was capped at 2-8 skill steps (OOD 9+ step horizon generalization reaches 49.4% closed-loop vs 31.8% SFT). In Isaac Lab real-physics rollouts, 80% of failed trials on Medium/Hard scenes are low-level PhysX flip bounces."
 extra:
   model: "google/gemma-4-E2B-it"

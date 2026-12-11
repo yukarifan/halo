@@ -1,0 +1,342 @@
+{
+  "benchmark": "104 verified 9-14 step unseen Test episodes (strictly >8 step training ceiling)",
+  "base_gemma4_e2b": {
+    "model": "/mnt/ssd/data/checkpoints/gemma-4-e2b-base",
+    "dataset": "/mnt/ssd/data/toyblocks/processed/halo_grpo_test_ood_long9plus.jsonl",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "dtype": "bfloat16",
+    "max_turns": 4,
+    "temperature": 0.2,
+    "seed": 42,
+    "wall_s": 867.01,
+    "total_generated_tokens": 201268,
+    "throughput_tok_per_s": 232.1,
+    "summary": {
+      "overall": {
+        "count": 104,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0,
+        "mean_reward": 0.0103,
+        "avg_turns": 4.0
+      },
+      "pnp": {
+        "count": 0
+      },
+      "reorient": {
+        "count": 104,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0,
+        "mean_reward": 0.0103,
+        "avg_turns": 4.0
+      },
+      "rotate": {
+        "count": 75,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0,
+        "mean_reward": 0.0116,
+        "avg_turns": 4.0
+      },
+      "steps_2_6": {
+        "count": 0
+      },
+      "steps_7_8": {
+        "count": 104,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0,
+        "mean_reward": 0.0103,
+        "avg_turns": 4.0
+      },
+      "by_subset": {
+        "Hard/Test/Hard_Test_1k": {
+          "count": 90,
+          "turn1_success_rate": 0.0,
+          "closed_loop_success_rate": 0.0,
+          "mean_reward": 0.0119,
+          "avg_turns": 4.0
+        },
+        "Medium/Test/Medium_Test_1k": {
+          "count": 14,
+          "turn1_success_rate": 0.0,
+          "closed_loop_success_rate": 0.0,
+          "mean_reward": 0.0,
+          "avg_turns": 4.0
+        }
+      },
+      "turns_histogram": {
+        "4": 104
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 14,
+        "step_0_invalid_block:'<block_4>'": 9,
+        "step_0_invalid_block:'<block_r>'": 8,
+        "step_0_invalid_block:'<block_t>'": 6,
+        "step_0_invalid_block:'<block_a>'": 6,
+        "missing_think_block": 5,
+        "step_0_invalid_block:'<B>'": 5,
+        "step_0_invalid_block:'<block_i>'": 5,
+        "step_0_invalid_block:'<block_b>'": 4,
+        "step_0_invalid_block:'<block_2>'": 4,
+        "step_0_precondition_block_not_clear:block_4(blocked_by=block_pink)": 4,
+        "step_0_invalid_block:'<block_o>'": 3,
+        "step_0_precondition_rotate_not_on_table:block_a(on=block_o)": 2,
+        "step_0_precondition_block_not_clear:block_b(blocked_by=block_pink)": 2,
+        "step_0_invalid_block:'<A>'": 1
+      }
+    },
+    "by_horizon": {
+      "steps_9_plus": {
+        "count": 104,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0
+      },
+      "steps_9": {
+        "count": 60,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0
+      },
+      "steps_10": {
+        "count": 27,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0
+      },
+      "steps_11": {
+        "count": 12,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0
+      },
+      "steps_12_plus": {
+        "count": 5,
+        "turn1_success_rate": 0.0,
+        "closed_loop_success_rate": 0.0
+      }
+    },
+    "shorter_than_expert_wins": 0
+  },
+  "pre_grpo_sft_e2b": {
+    "model": "/mnt/ssd/data/checkpoints/gemma-4-e2b-toyblocks-sft",
+    "dataset": "/mnt/ssd/data/toyblocks/processed/halo_grpo_test_ood_long9plus.jsonl",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "dtype": "bfloat16",
+    "max_turns": 4,
+    "temperature": 0.2,
+    "seed": 42,
+    "wall_s": 817.73,
+    "total_generated_tokens": 165672,
+    "throughput_tok_per_s": 202.6,
+    "summary": {
+      "overall": {
+        "count": 104,
+        "turn1_success_rate": 0.2981,
+        "closed_loop_success_rate": 0.3173,
+        "mean_reward": 0.4222,
+        "avg_turns": 3.067
+      },
+      "pnp": {
+        "count": 0
+      },
+      "reorient": {
+        "count": 104,
+        "turn1_success_rate": 0.2981,
+        "closed_loop_success_rate": 0.3173,
+        "mean_reward": 0.4222,
+        "avg_turns": 3.067
+      },
+      "rotate": {
+        "count": 75,
+        "turn1_success_rate": 0.24,
+        "closed_loop_success_rate": 0.2533,
+        "mean_reward": 0.3605,
+        "avg_turns": 3.253
+      },
+      "steps_2_6": {
+        "count": 0
+      },
+      "steps_7_8": {
+        "count": 104,
+        "turn1_success_rate": 0.2981,
+        "closed_loop_success_rate": 0.3173,
+        "mean_reward": 0.4222,
+        "avg_turns": 3.067
+      },
+      "by_subset": {
+        "Hard/Test/Hard_Test_1k": {
+          "count": 90,
+          "turn1_success_rate": 0.2222,
+          "closed_loop_success_rate": 0.2333,
+          "mean_reward": 0.3529,
+          "avg_turns": 3.311
+        },
+        "Medium/Test/Medium_Test_1k": {
+          "count": 14,
+          "turn1_success_rate": 0.7857,
+          "closed_loop_success_rate": 0.8571,
+          "mean_reward": 0.8677,
+          "avg_turns": 1.5
+        }
+      },
+      "turns_histogram": {
+        "1": 31,
+        "2": 2,
+        "4": 71
+      },
+      "failure_reasons": {
+        "goal_not_satisfied": 6,
+        "step_0_precondition_block_not_clear:block_b(blocked_by=block_o)": 5,
+        "step_0_precondition_block_not_clear:block_a(blocked_by=block_pink)": 4,
+        "step_6_invalid_flip_direction:'cw'": 3,
+        "step_1_precondition_block_not_clear:block_4(blocked_by=block_r)": 3,
+        "step_0_precondition_block_not_clear:block_o(blocked_by=block_a)": 2,
+        "step_1_invalid_flip_direction:'o2'": 2,
+        "step_0_precondition_block_not_clear:block_o(blocked_by=block_i)": 2,
+        "missing_think_block": 2,
+        "step_0_precondition_block_not_clear:block_r(blocked_by=block_t)": 2,
+        "step_0_precondition_block_not_clear:block_4(blocked_by=block_gray)": 2,
+        "step_1_invalid_flip_direction:'ccw'": 2,
+        "step_1_precondition_flip_not_on_table:block_b(on=block_r)": 2,
+        "max_total_actions_exceeded:24": 2,
+        "step_0_precondition_block_not_clear:block_r(blocked_by=block_2)": 2
+      }
+    },
+    "by_horizon": {
+      "steps_9_plus": {
+        "count": 104,
+        "turn1_success_rate": 0.2981,
+        "closed_loop_success_rate": 0.3173
+      },
+      "steps_9": {
+        "count": 60,
+        "turn1_success_rate": 0.35,
+        "closed_loop_success_rate": 0.3667
+      },
+      "steps_10": {
+        "count": 27,
+        "turn1_success_rate": 0.1852,
+        "closed_loop_success_rate": 0.2222
+      },
+      "steps_11": {
+        "count": 12,
+        "turn1_success_rate": 0.25,
+        "closed_loop_success_rate": 0.25
+      },
+      "steps_12_plus": {
+        "count": 5,
+        "turn1_success_rate": 0.4,
+        "closed_loop_success_rate": 0.4
+      }
+    },
+    "shorter_than_expert_wins": 21
+  },
+  "post_grpo_e2b": {
+    "model": "/mnt/ssd/data/checkpoints/gemma-4-e2b-toyblocks-grpo",
+    "dataset": "/mnt/ssd/data/toyblocks/processed/halo_grpo_test_ood_long9plus.jsonl",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "dtype": "bfloat16",
+    "max_turns": 4,
+    "temperature": 0.2,
+    "seed": 42,
+    "wall_s": 1495.14,
+    "total_generated_tokens": 256122,
+    "throughput_tok_per_s": 171.3,
+    "summary": {
+      "overall": {
+        "count": 104,
+        "turn1_success_rate": 0.4808,
+        "closed_loop_success_rate": 0.5288,
+        "mean_reward": 0.5464,
+        "avg_turns": 2.49
+      },
+      "pnp": {
+        "count": 0
+      },
+      "reorient": {
+        "count": 104,
+        "turn1_success_rate": 0.4808,
+        "closed_loop_success_rate": 0.5288,
+        "mean_reward": 0.5464,
+        "avg_turns": 2.49
+      },
+      "rotate": {
+        "count": 75,
+        "turn1_success_rate": 0.3733,
+        "closed_loop_success_rate": 0.44,
+        "mean_reward": 0.4614,
+        "avg_turns": 2.787
+      },
+      "steps_2_6": {
+        "count": 0
+      },
+      "steps_7_8": {
+        "count": 104,
+        "turn1_success_rate": 0.4808,
+        "closed_loop_success_rate": 0.5288,
+        "mean_reward": 0.5464,
+        "avg_turns": 2.49
+      },
+      "by_subset": {
+        "Hard/Test/Hard_Test_1k": {
+          "count": 90,
+          "turn1_success_rate": 0.4111,
+          "closed_loop_success_rate": 0.4667,
+          "mean_reward": 0.4869,
+          "avg_turns": 2.689
+        },
+        "Medium/Test/Medium_Test_1k": {
+          "count": 14,
+          "turn1_success_rate": 0.9286,
+          "closed_loop_success_rate": 0.9286,
+          "mean_reward": 0.9286,
+          "avg_turns": 1.214
+        }
+      },
+      "turns_histogram": {
+        "1": 50,
+        "2": 3,
+        "3": 1,
+        "4": 50
+      },
+      "failure_reasons": {
+        "missing_think_block": 24,
+        "json_decode_error": 12,
+        "goal_not_satisfied": 3,
+        "step_6_invalid_flip_direction:'ccw'": 1,
+        "step_0_precondition_block_not_clear:block_b(blocked_by=block_o)": 1,
+        "step_2_precondition_block_not_clear:block_2(blocked_by=block_o)": 1,
+        "step_1_precondition_block_not_clear:block_2(blocked_by=block_o)": 1,
+        "step_3_invalid_block:'block4'": 1,
+        "step_0_precondition_block_not_clear:block_4(blocked_by=block_gray)": 1,
+        "step_2_precondition_target_not_clear:block_o(blocked_by=block_4)": 1,
+        "step_4_precondition_flip_not_on_table:block_r(on=block_t)": 1,
+        "no_json_array_found": 1,
+        "max_total_actions_exceeded:24": 1
+      }
+    },
+    "by_horizon": {
+      "steps_9_plus": {
+        "count": 104,
+        "turn1_success_rate": 0.4808,
+        "closed_loop_success_rate": 0.5288
+      },
+      "steps_9": {
+        "count": 60,
+        "turn1_success_rate": 0.6,
+        "closed_loop_success_rate": 0.6167
+      },
+      "steps_10": {
+        "count": 27,
+        "turn1_success_rate": 0.4074,
+        "closed_loop_success_rate": 0.5185
+      },
+      "steps_11": {
+        "count": 12,
+        "turn1_success_rate": 0.0833,
+        "closed_loop_success_rate": 0.1667
+      },
+      "steps_12_plus": {
+        "count": 5,
+        "turn1_success_rate": 0.4,
+        "closed_loop_success_rate": 0.4
+      }
+    },
+    "shorter_than_expert_wins": 35
+  }
+}
