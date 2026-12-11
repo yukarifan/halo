@@ -24,7 +24,7 @@ track: "ft-gemma"
 partner_tracks:
   - "modal"
 
-title: "Pure-text ToyBlocks 3D tabletop spatial planning with SFT + Iterative & Multi-Turn Offline GRPO on Gemma 4 E2B"
+title: "Solving 3D ToyBlocks with a 2B Nano Model (Gemma 4 E2B + Halo GRPO)"
 
 description: "Built a pure-text 3D tabletop spatial planning pipeline, native Halo RLVR grader (`source: toyblocks`), and closed-loop simulator (`environment_type: toyblocks`) from allenai/toyblocks-data (2-8 skill steps, pick/place + 24-state cube flip/rotate, zero video downloads, 4,936 train / 426 val / 426 held-out unseen-block test_ood + 4,432 mined Hard_Train rotate/7-8 step RLVR prompts). Post-trained google/gemma-4-E2B-it on single Modal GPUs (1x H100 and 1x RTX-PRO-6000) via 3-epoch SFT, iterative contrast-filtered KL-anchored Offline GRPO with WARM interpolation, and multi-turn branched closed-loop Offline GRPO — lifting 3-seed unseen-block goal success from 0.94% to 93.43% single-turn open-loop (+6.26 pts vs SFT) and 95.38% closed-loop (max_turns=4, avg 1.15 turns; 76.87% rotate [+30.6 pts vs SFT], 88.33% 7-8 steps). Verified locally on a consumer RTX 3090 (96.48% closed-loop on 426 test_ood eps vs 89.44% SFT and 3.99% Base), on 300 random 8-12 step OOD horizon episodes (strict OOD 9+ steps: 49.4% vs 31.8% SFT and 0.0% Base), and end-to-end on a real simulated Franka DROID robot arm in Isaac Lab + cuRobo across 30 shared unseen scenes (80.0% overall / 70.0% Hard vs 73.3% / 50.0% SFT and 3.3% / 0.0% Base)."
 

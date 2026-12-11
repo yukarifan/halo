@@ -82,6 +82,17 @@ Sampled randomly (`seed=2026`) from all 448 verified `8+`-step episodes across a
 | ↳ 9 Steps / 10 Steps / 12 Steps | 87 / 49 / 6 | 0% / 0% / 0% | 34.5% / 28.6% / 16.7% | **52.9% / 49.0% / 33.3%** | **+18.4 / +20.4 / +16.6** |
 | **Shorter-than-FF-Expert Plans** | — | 0 | 72 / 153 (47.1%) | **105 / 188 (55.9%)** | **+33 wins** |
 
+### 5. Comparison Against Zero-Shot `gemini-4-hydrogen-xhigh` (`60` Matched Unseen `test_ood` Puzzles)
+
+| Model (`20 Easy + 20 Medium + 20 Hard`) | 1-Shot (Turn 1) | 4-Turn Closed-Loop | Flip/Rotate (Turn 1) | Avg Turns | Mean Reward | Time / Puzzle |
+|---|---:|---:|---:|---:|---:|---:|
+| Base `gemma-4-E2B-it` (2B) | 0.0% | 3.3% | 0.0% | 3.97 | 0.050 | ~6.0s |
+| Pre-GRPO SFT (2B) | 86.7% | 91.7% | 77.8% | 1.33 | 0.921 | ~1.5s |
+| **Post-GRPO Nano (2B, Ours)** | **93.3%** | **95.0%** | **91.7%** | **1.18** | **0.954** | **~1.5s** |
+| `gemini-4-hydrogen-xhigh` (zero-shot) | 63.3% | 98.3% | 38.9% | 1.40 | 0.960 | ~195s |
+
+Public writeup with embedded Isaac Lab robot rollout videos: https://huggingface.co/spaces/akse/gemma4-toyblocks-halo
+
 ## How to reproduce
 
 ```bash
